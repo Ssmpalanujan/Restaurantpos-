@@ -1752,7 +1752,7 @@ function showBill(id, kind, fresh, orderOverride=null){
     + `<center>${s.tagline?esc(s.tagline)+"<br>":""}${s.showAddr&&s.addr?esc(s.addr)+"<br>":""}${s.showPhone&&s.phone?"Tel: "+esc(s.phone)+"<br>":""}${s.showTaxNo&&s.taxNo?"Tax ID: "+esc(s.taxNo)+"<br>":""}Order #${o.id} • ${where}<br>${new Date(o.paidAt||o.at).toLocaleString()}</center>`
     + (o.type==="Delivery"&&(o.delPhone||o.delAddr)?`<hr><div><b>Delivery:</b> ${esc(o.delPhone)} ${esc(o.delAddr)}</div>`:"")
     + (s.showCust&&o.cust?`<div><b>Customer:</b> ${who("cust",o.cust)}</div>`:"")
-    + (s.showServer&&o.by?`<div style="text-align:center"><b>Served by:</b> ${who("staff",o.by)}</div>`:"")
+    + (s.showServer&&o.by?`<div><b>Served by:</b> ${who("staff",o.by)}</div>`:"")
     + `<hr>`
     + o.lines.map(l=>row(`${l.qty} × ${esc(l.n)}`, rs(l.p*l.qty)) + (s.showItemNotes&&l.note?`<div style="font-size:.9em;padding-left:12px">↳ ${esc(l.note)}</div>`:"")).join("")
     + `<hr>` + row("Subtotal", rs(u.sub))

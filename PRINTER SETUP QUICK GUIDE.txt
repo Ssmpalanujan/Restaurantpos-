@@ -1,23 +1,35 @@
 TASTE OF MADURAI POS — 3 PRINTER SETUP
 
-Printer routing:
-- Bill printer: customer receipts
-- KOT printer: kitchen food tickets
-- BOT printer: tea and beverage tickets
+Required routing
+- Bill printer: USB queue -> receipt / customer bill
+- KOT printer: USB queue -> kitchen food ticket
+- BOT printer: RJ45/network queue -> tea and beverage ticket
 
-Setup:
-1. Install the printer drivers in Windows > Printers & scanners.
-2. Add the network/TCP-IP queue for the BOT printer if needed.
-3. Run start-print-agent.bat on the same Windows PC that runs the POS.
-4. Copy the LOCAL PRINT AGENT KEY shown in the console.
-5. In POS Settings > Receipt & Kitchen > Three-printer routing, paste the key and click Check Print Agent.
-6. Detect Windows Printers, select the exact Bill, KOT and BOT queue names, and save.
-7. Run Test Bill, Test KOT and Test BOT.
+One-time Windows setup
+1. Install all three printer drivers in Windows > Printers & scanners.
+2. For the BOT network printer, add its TCP/IP/network queue in Windows first.
+3. Extract this project folder on the POS Windows PC.
+4. Double-click start-print-agent.bat and keep the console window open.
+5. Copy the LOCAL PRINT AGENT KEY shown in the console (or copy api_key from printer-agent-config.json).
+6. In POS, open Settings > Receipt & Kitchen > Three-printer routing.
+7. Paste the key and click Check Print Agent.
+8. Click Detect Windows Printers. Select the exact installed queue name for Bill, KOT and BOT.
+9. Click Save Printer Routing.
+10. Run Test Bill, Test KOT and Test BOT. Confirm each ticket comes from the correct physical printer.
 
-Troubleshooting:
-- Missing key: paste the key from the running print agent into POS settings.
-- Printer queue not selected: select the installed Windows queue and save.
-- Invalid key: use the key from the current running agent.
-- Agent unreachable: confirm start-print-agent.bat is still running and port 9876 is available.
+If an order shows “printer routing needs attention”
+- Click Fix Printer Setup on the warning; the POS opens the routing settings.
+- “Local Print Agent Key is missing” means the key wasn't saved in POS settings.
+- “KOT printer queue is not selected” means the exact Windows KOT queue is empty; select it and save.
+- “Invalid Print Agent Key” means the pasted key does not match the running agent configuration.
+- “Print agent is not running or not reachable” means start-print-agent.bat is not running, the port is blocked, or the browser has not been allowed to access the local device.
 
-Keep the print agent running while automatic printing is needed. Test all printers before service. A Windows queue accepting a job does not guarantee paper physically prints if the printer is offline or jammed.
+Bill / KOT / BOT quick printing and fallback
+- In an order receipt preview, Print Bill / Print KOT / Print BOT sends a job directly to the configured Windows queue without opening Chrome/Edge print preview.
+- If a queue is not working, click Refresh printers, choose another installed queue from the fallback dropdown, then click Retry selected.
+- A Windows queue accepting a job does not guarantee paper physically comes out; if the printer is jammed/offline, choose a working queue and check the test print.
+
+Keep in mind
+- The Print Agent must run on the same Windows PC/browser device that is operating the POS.
+- If you change the printer's Windows queue name, update the POS settings and test again.
+- Automatic printing depends on working Windows drivers and ESC/POS-compatible printers. Test each printer before serving customers.
