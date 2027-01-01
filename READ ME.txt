@@ -1,0 +1,20 @@
+Taste of Madurai POS — Browser Printing Edition
+
+Printing uses the normal browser print dialog. No Local Print Agent, API key, or printer-agent-config.json is required.
+
+How to print:
+1. Open the POS in Chrome or Microsoft Edge.
+2. Add order items and click Send Print.
+3. The ticket preview contains KOT and/or BOT slips based on the order items. If the order has both food and beverage items, both separate ticket slips appear in the preview.
+4. Click Print to open the browser print dialog, then choose the correct printer under Destination. Click Close to return to POS.
+5. For a customer receipt, click Print Bill or open the order's Bill action; the preview has only Print and Close.
+
+KOT and BOT items remain separated by station. To send them to different physical printers, choose the destination printer in the browser print dialog for the relevant station ticket.
+
+Project files include index.html, bootstrap.min.css, logo assets, app icons, manifest.webmanifest and sw.js.
+
+Customer workflow update:
+- The POS customer selector now includes “+ New Customer”.
+- Choosing it opens a form for customer name, phone number, and address.
+- Saving creates the customer in the Customers page and links the new customer to the current order. Existing customers with the same phone number are linked instead of duplicated.
+- The Collect action has been removed from the Customers list as requested. Credit due information remains visible.
