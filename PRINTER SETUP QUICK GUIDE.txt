@@ -1,0 +1,23 @@
+TASTE OF MADURAI POS — 3 PRINTER SETUP
+
+Printer routing:
+- Bill printer: customer receipts
+- KOT printer: kitchen food tickets
+- BOT printer: tea and beverage tickets
+
+Setup:
+1. Install the printer drivers in Windows > Printers & scanners.
+2. Add the network/TCP-IP queue for the BOT printer if needed.
+3. Run start-print-agent.bat on the same Windows PC that runs the POS.
+4. Copy the LOCAL PRINT AGENT KEY shown in the console.
+5. In POS Settings > Receipt & Kitchen > Three-printer routing, paste the key and click Check Print Agent.
+6. Detect Windows Printers, select the exact Bill, KOT and BOT queue names, and save.
+7. Run Test Bill, Test KOT and Test BOT.
+
+Troubleshooting:
+- Missing key: paste the key from the running print agent into POS settings.
+- Printer queue not selected: select the installed Windows queue and save.
+- Invalid key: use the key from the current running agent.
+- Agent unreachable: confirm start-print-agent.bat is still running and port 9876 is available.
+
+Keep the print agent running while automatic printing is needed. Test all printers before service. A Windows queue accepting a job does not guarantee paper physically prints if the printer is offline or jammed.
