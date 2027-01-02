@@ -2849,17 +2849,23 @@ function settingsView(){
       </div></div>
     </div>`;
   } else if(setTab==="updates") {
-    body = `<div class="card-box" style="max-width:800px">
-      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-        <div><h5 class="fw-bold mb-1">POS Updates</h5><div class="small mute">Current version v${APP_VERSION}. Check what changed and when.</div></div>
-        <button class="btn btn-primary btn-sm" onclick="updateNow()">↻ Update Now</button>
+    body = `<div class="updates-page w-100">
+      <div class="card-box mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div class="min-w-0">
+            <h4 class="fw-bold mb-1">POS Updates</h4>
+            <p class="small mute mb-2">Review the latest release, update date, and changes included in each version.</p>
+            <div class="d-flex flex-wrap align-items-center gap-2"><span class="chip ok">Current version v${APP_VERSION}</span><span class="small mute">Automatic update checks enabled</span></div>
+          </div>
+          <button type="button" class="btn btn-primary flex-shrink-0" onclick="updateNow()">↻ Update Now</button>
+        </div>
       </div>
-      ${(REMOTE_RELEASE ? [REMOTE_RELEASE, ...RELEASE_NOTES.filter(r=>String(r.version)!==String(REMOTE_RELEASE.version))] : RELEASE_NOTES).map(r=>`<div class="border rounded-3 p-3 mb-2">
-        <div class="d-flex flex-wrap justify-content-between gap-2"><b>v${esc(r.version)} — ${esc(r.title)}</b><span class="small mute">${esc(r.date)}</span></div>
-        <ul class="small mt-2 mb-0">${r.details.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>
-      </div>`).join("")}
-      <div class="small mute mt-3">Updates appear here when a new release and its notes are added to the POS code.</div>
+      <div class="row g-3">
+        ${(REMOTE_RELEASE ? [REMOTE_RELEASE, ...RELEASE_NOTES.filter(r=>String(r.version)!==String(REMOTE_RELEASE.version))] : RELEASE_NOTES).map(r=>`<div class="col-12 col-xl-6"><article class="card-box h-100 p-3"><div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3"><div class="min-w-0"><div class="small mute text-uppercase mb-1">Version ${esc(r.version)}</div><h6 class="fw-bold mb-0">${esc(r.title)}</h6></div><span class="small mute text-nowrap">${esc(r.date)}</span></div><ul class="small mb-0 ps-3">${r.details.map(d=>`<li class="mb-2">${esc(d)}</li>`).join("")}</ul></article></div>`).join("")}
+      </div>
+      <div class="small mute mt-3 px-1">Updates are checked automatically. Use Update Now to load the latest deployed version; saved POS data is not intentionally cleared.</div>
     </div>`;
+  
   } else {
     body = `<div class="card-box" style="max-width:700px">
       <h5 class="fw-bold mb-2">Backup, Restore & Maintenance</h5>
