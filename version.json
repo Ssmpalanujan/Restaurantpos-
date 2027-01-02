@@ -1,11 +1,11 @@
 {
-  "version": "1.0.32",
-  "buildId": "142163435fc1f43d98200177101048a303a2d8cf",
+  "version": "1.0.33",
+  "buildId": "418343e73dbb514c2ad83531dd3b99b95c663be7",
   "date": "2027-01-02",
-  "title": "fix: align food sold report and show all categories",
+  "title": "chore: publish food sold layout update v1.0.31",
   "details": [
-    "Change summary: fix: align food sold report and show all categories",
-    "Source commit: 1421634.",
+    "Change summary: chore: publish food sold layout update v1.0.31",
+    "Source commit: 418343e.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
