@@ -1,11 +1,11 @@
 {
-  "version": "1.0.6",
-  "buildId": "37de07e6034edd68507ee66efd88d3bb4f1fff76",
+  "version": "1.0.7",
+  "buildId": "8133b53f969cef08e8e7ea4135f02118bddb1f0e",
   "date": "2027-01-02",
-  "title": "Sync dine-in settle action and active order persistence",
+  "title": "Improve Settings Updates page layout and responsive alignment",
   "details": [
-    "Change summary: Sync dine-in settle action and active order persistence",
-    "Source commit: 37de07e.",
+    "Change summary: Improve Settings Updates page layout and responsive alignment",
+    "Source commit: 8133b53.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
