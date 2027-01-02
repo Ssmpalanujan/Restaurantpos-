@@ -1,11 +1,11 @@
 {
-  "version": "1.0.36",
-  "buildId": "9707328a71d977bd9178c40ae043c02de4fe2355",
+  "version": "1.0.37",
+  "buildId": "271090ec9a1008d54d9ef8a0cc423004c2688cfb",
   "date": "2027-01-02",
-  "title": "fix: restore receipt business details and align bill rows",
+  "title": "style: remove green accent line from update notice",
   "details": [
-    "Change summary: fix: restore receipt business details and align bill rows",
-    "Source commit: 9707328.",
+    "Change summary: style: remove green accent line from update notice",
+    "Source commit: 271090e.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
