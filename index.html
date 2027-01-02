@@ -1107,9 +1107,14 @@ main#app {
 const DEFAULT_MENU = [];
 // ===================== APP VERSION & RELEASE NOTES =====================
 // ===================== VERSION CHECK & UPDATE MANAGEMENT =====================
-const APP_VERSION = "1.0.37";
-const APP_BUILD_ID = "271090ec9a1008d54d9ef8a0cc423004c2688cfb";
+const APP_VERSION = "1.0.38";
+const APP_BUILD_ID = "BUILD_ID_PLACEHOLDER";
 const RELEASE_NOTES = [
+  {date:"2027-01-02", version:"1.0.38", title:"Receipt order details and centered server name", details:[
+    "Added the order number and order type (Dine in, Takeaway, or Delivery) to customer receipts.",
+    "Dine-in receipts also show the table number beside the order details.",
+    "Centered the Served by staff name for a cleaner, consistent receipt layout."
+  ]},
   {date:"2027-01-02", version:"1.0.33", title:"Reliable automatic update detection", details:[
     "Regenerated release metadata so older open POS sessions can detect the latest deployment.",
     "Show the update popup when a newer release is available and no other dialog is open.",
@@ -2020,7 +2025,8 @@ function showBill(id, kind, fresh, orderOverride=null){
     + ((s.showAddr&&s.addr)||(s.showPhone&&s.phone)?`<div class="slip-business-details">${s.showAddr&&s.addr?`<div>${esc(s.addr)}</div>`:""}${s.showPhone&&s.phone?`<div>Tel: ${esc(s.phone)}</div>`:""}</div>`:"")
     + (o.type==="Delivery"&&(o.delPhone||o.delAddr)?`<hr><div><b>Delivery:</b> ${esc(o.delPhone)} ${esc(o.delAddr)}</div>`:"")
     + (s.showCust&&o.cust?`<div>Customer: ${who("cust",o.cust)}</div>`:"")
-    + (s.showServer&&o.by?`<div>Served by: ${who("staff",o.by)}</div>`:"")
+    + `<div class="slip-order-meta" style="text-align:center;font-weight:700;margin:7px 0">Order #${esc(o.id)} · ${esc(o.type==="Dine in"?"Dine in":o.type)}${o.type==="Dine in"?` · Table ${esc(tn(o.table))}`:""}</div>`
+    + (s.showServer&&o.by?`<div style="text-align:center;margin:5px 0 8px">Served by: ${who("staff",o.by)}</div>`:"")
     + `<hr>`
     + o.lines.map(l=>row(`${l.qty} × ${esc(l.n)}`, rs(l.p*l.qty),"slip-item-row") + (s.showItemNotes&&l.note?`<div style="font-size:.9em;padding-left:12px;overflow-wrap:anywhere">↳ ${esc(l.note)}</div>`:"")).join("")
     + `<hr>` + row("Subtotal", rs(u.sub))
