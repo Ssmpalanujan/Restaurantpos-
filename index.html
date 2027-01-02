@@ -1075,8 +1075,8 @@ main#app {
 const DEFAULT_MENU = [];
 // ===================== APP VERSION & RELEASE NOTES =====================
 // ===================== VERSION CHECK & UPDATE MANAGEMENT =====================
-const APP_VERSION = "1.0.16";
-const APP_BUILD_ID = "0f1e86b3a47f92a8fd50667d42863520b4b7d186";
+const APP_VERSION = "1.0.17";
+const APP_BUILD_ID = "day-history-reports-page-20270102";
 const RELEASE_NOTES = [
   {date:"2027-01-02", version:"1.0.11", title:"Remove tax and add Day Closed History", details:["Removed tax settings and tax calculation from POS totals.","Removed tax lines from receipts and reports.","Moved Day Start / Day End to the left and added Day Closed History."]},
   {date:"2027-01-02", version:"1.0.3", title:"Reliable update detection and unpaid order safety", details:[
@@ -3599,6 +3599,7 @@ function reportsView(){
       ${S.shift?`<button type="button" class="btn btn-sm btn-danger" onclick="openDayEndModal()">${ico("Moon",15)} Day End</button>`:`<button type="button" class="btn btn-sm btn-success" onclick="openDayStartModal()">${ico("Sun",15)} Day Start</button>`}
       <button type="button" class="btn btn-sm btn-outline-secondary" onclick="printSalesReport('${esc(pLabel)}',S.orders.filter(o=>o.paid&&!o.voided&&inRange(o.paidAt||o.at,getRange(repPeriod))),${totalSales},${totalExp},${netProfit},${JSON.stringify(flatMethod).replace(/"/g,'&quot;')},${JSON.stringify(flatType).replace(/"/g,'&quot;')},${JSON.stringify(byCat).replace(/"/g,'&quot;')})">${ico("Print",15)} Summary</button>
       <button type="button" class="btn btn-sm btn-outline-secondary" onclick="printZReport()">${ico("Print",15)} Z-Report</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="dayClosedHistoryModal()" title="Review past day closings">${ico("Clock",15)} Day Closed History</button>
       <button type="button" class="btn btn-sm btn-outline-secondary" onclick="exportOrdersCSV()">${ico("Download",15)} CSV</button>
     `)}
     <div class="d-flex flex-wrap gap-2 mb-3">${[["today","Today"],["yesterday","Yesterday"],["week","This Week"],["month","This Month"],["all","All Time"],["custom","Custom"]].map(([k,l])=>`<button type="button" class="btn btn-sm ${repPeriod===k?"btn-primary":"btn-outline-secondary"}" onclick="repPeriod='${k}';draw()">${l}</button>`).join("")}</div>
@@ -4000,7 +4001,6 @@ function draw(){
           <div class="hdr-actions">
             <div class="d-flex align-items-center gap-2 me-auto">
               ${!can("POS")?"":S.shift?`<button type="button" class="btn btn-sm btn-outline-danger hdr-cta" onclick="openDayEndModal()" title="End Day">${ico("Moon",15)} <span>Day End</span></button>`:`<button type="button" class="btn btn-sm btn-outline-success hdr-cta" onclick="openDayStartModal()" title="Start Day">${ico("Sun",15)} <span>Day Start</span></button>`}
-              ${can("POS")?`<button type="button" class="btn btn-sm btn-outline-secondary hdr-cta" onclick="dayClosedHistoryModal()" title="Review past day closings">Day Closed History</button>`:""}
             </div>
             <span id="clk" class="hdr-pill d-none d-xl-inline-flex mono">${ico("Clock",14)} ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</span>
             <button type="button" class="hdr-pill click d-none d-lg-inline-flex" onclick="nav('POS')" title="View open orders">
