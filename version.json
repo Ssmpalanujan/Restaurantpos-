@@ -1,10 +1,11 @@
 {
-  "version": "1.0.14",
-  "buildId": "day-history-syntax-fix-20270102",
+  "version": "1.0.15",
+  "buildId": "3881f8c52b8384233d797b51d7e531113f9c3e60",
   "date": "2027-01-02",
-  "title": "Fix blank POS screen",
+  "title": "chore: publish blank screen fix 1.0.14",
   "details": [
-    "Fixed a JavaScript syntax error in the Day Closed History modal that prevented the POS from rendering.",
-    "Kept the browser printing fix and previous POS changes."
+    "Change summary: chore: publish blank screen fix 1.0.14",
+    "Source commit: 3881f8c.",
+    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
