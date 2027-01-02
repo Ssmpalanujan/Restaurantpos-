@@ -659,13 +659,19 @@ body.density-spacious .card-box{padding:24px}
 .day-history-page td:first-child{white-space:normal;min-width:180px;}
 @media(max-width:600px){.modal-box:has(.day-history-page){width:98vw;max-width:98vw;padding:12px;}.day-history-page th,.day-history-page td{padding:9px 7px;}}
 .slip{
-  background:#fff;color:#000;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;
-  margin:0 auto 12px;padding:16px 14px;border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:100%;
+  background:#fff;color:#000;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;
+  box-sizing:border-box;margin:0 auto 12px;padding:10px 8px;border-radius:6px;
+  box-shadow:0 8px 28px rgba(0,0,0,.3);max-width:100%;overflow-wrap:anywhere;
 }
-.slip h3{text-align:center;margin:0 0 2px;font-size:15px}
+.slip h3{text-align:center;margin:3px 0 2px;font-size:15px;line-height:1.3}
 .slip center{display:block;text-align:center}
 .slip hr{border:0;border-top:1px dashed #000;margin:7px 0}
-.slip-row{display:flex;justify-content:space-between;gap:8px}
+.slip-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;width:100%}
+.slip-row>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.slip-row>span:last-child{flex:0 0 auto;text-align:right;white-space:nowrap}
+.slip-item-row{padding:2px 0}
+.slip-business-details{text-align:center;line-height:1.4;margin:3px 0 5px;overflow-wrap:anywhere}
+.slip-business-details div:empty{display:none}
 .bill-print-buttons{gap:5px}.bill-print-buttons .btn{font-size:12px;padding:8px 4px}.bill-print-fallback{grid-template-columns:minmax(0,1fr) auto}.bill-print-fallback .refresh-printers{grid-column:1/-1}}
 
 #toast:not(:empty){
@@ -1995,7 +2001,7 @@ function showBill(id, kind, fresh, orderOverride=null){
   const o = orderOverride || S.orders.find(x=>x.id==id); if(!o) return;
   const s = S.set;
   const where = o.type==="Dine in" ? `Table ${tn(o.table)}` : o.type;
-  const row = (a,b) => `<div class="slip-row"><span>${a}</span><span>${b}</span></div>`;
+  const row = (a,b,cls="") => `<div class="slip-row ${cls}"><span>${a}</span><span>${b}</span></div>`;
   const slip = h => `<div class="slip" style="width:${+s.w||80}mm;font-size:${+s.rcptFs||12}px">${h}</div>`;
   const head = t => `<h3>${t}</h3><center>Order #${o.id} • ${where}<br>${new Date(o.paidAt||o.at).toLocaleString()}</center><hr>`;
   const ticket = st => {
@@ -2010,11 +2016,13 @@ function showBill(id, kind, fresh, orderOverride=null){
   const bill = () => slip(
     (s.showLogo?`<center><img src="logo.webp" alt="Taste of Madurai" style="display:block;width:48px;height:48px;border-radius:50%;object-fit:cover;margin:0 auto 5px"></center>`:"")
     + `<h3>${esc(s.name)}</h3>`
+    + (s.tagline?`<div class="slip-business-details">${esc(s.tagline)}</div>`:"")
+    + ((s.showAddr&&s.addr)||(s.showPhone&&s.phone)?`<div class="slip-business-details">${s.showAddr&&s.addr?`<div>${esc(s.addr)}</div>`:""}${s.showPhone&&s.phone?`<div>Tel: ${esc(s.phone)}</div>`:""}</div>`:"")
     + (o.type==="Delivery"&&(o.delPhone||o.delAddr)?`<hr><div><b>Delivery:</b> ${esc(o.delPhone)} ${esc(o.delAddr)}</div>`:"")
-    + (s.showCust&&o.cust?`<div><b>Customer:</b> ${who("cust",o.cust)}</div>`:"")
-    + (s.showServer&&o.by?`<div><b>Served by:</b> ${who("staff",o.by)}</div>`:"")
+    + (s.showCust&&o.cust?`<div>Customer: ${who("cust",o.cust)}</div>`:"")
+    + (s.showServer&&o.by?`<div>Served by: ${who("staff",o.by)}</div>`:"")
     + `<hr>`
-    + o.lines.map(l=>row(`${l.qty} × ${esc(l.n)}`, rs(l.p*l.qty)) + (s.showItemNotes&&l.note?`<div style="font-size:.9em;padding-left:12px">↳ ${esc(l.note)}</div>`:"")).join("")
+    + o.lines.map(l=>row(`${l.qty} × ${esc(l.n)}`, rs(l.p*l.qty),"slip-item-row") + (s.showItemNotes&&l.note?`<div style="font-size:.9em;padding-left:12px;overflow-wrap:anywhere">↳ ${esc(l.note)}</div>`:"")).join("")
     + `<hr>` + row("Subtotal", rs(u.sub))
     + (u.d?row("Discount","-"+rs(u.d)):"")
     + (u.sc?row(`Service (${s.sc}%)`, rs(u.sc)):"")
