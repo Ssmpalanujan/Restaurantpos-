@@ -1,0 +1,12 @@
+{
+  "version": "1.0.3",
+  "buildId": "initial-1.0.3",
+  "date": "2027-01-02",
+  "title": "Automatic update detection and unpaid order safety",
+  "details": [
+    "Added automatic checks against the deployed version manifest.",
+    "The header Update button appears only when a newer build is available and hides after the updated build loads.",
+    "Settings > Updates shows the latest release date and short change notes.",
+    "Unpaid dine-in orders remain visible after printing and starting a new order."
+  ]
+}
