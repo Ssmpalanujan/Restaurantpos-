@@ -571,6 +571,21 @@ function open_(id){
   o.lines.forEach(l=>{ cart[l.id]=l.qty; if(l.note) itemNotes[l.id]=l.note; });
   view="POS"; msg=""; draw();
 }
+function openOrderForPayment(id){
+  const o = S.orders.find(x=>x.id==id);
+  if(!o || o.paid || o.voided || o.dayClosedAt) return;
+  // Clear the stale bill-draft flag; this is an existing unpaid check, not a new order.
+  o.billDraft = false;
+  delete o.kdsArchivedAt;
+  delete o.kdsArchiveReason;
+  save(false);
+  open_(id);
+  setTimeout(()=>{
+    const input = document.querySelector(".cart-panel .cash-row input");
+    if(input){ input.focus(); input.scrollIntoView({block:"nearest",behavior:"smooth"}); }
+    else document.querySelector(".cart-panel .cart-actions .pay")?.focus();
+  },80);
+}
 async function printCurrentBill(){
   const ln = cartLines();
   if(!ln.length){ msg="Add at least one item before printing the bill."; return renderPOS(); }
@@ -597,12 +612,11 @@ async function printCurrentBill(){
     status:o.parked || !o.status || o.status==="Parked" ? "Pending Payment" : o.status,
     parked:false,billDraft:true,fresh:[]
   });
-  // A printed dine-in bill is only a preview; it must not archive the live unpaid check.
-  if(type==="Dine in" && !o.paid && !o.voided){
+  // For dine-in, printing is not checkout. Keep the saved check live and unpaid.
+  if(type==="Dine in" && !o.paid && !o.voided && !o.dayClosedAt){
+    o.billDraft=false;
     delete o.kdsArchivedAt;
     delete o.kdsArchiveReason;
-    delete o.dayClosedAt;
-    o.billDraft=false;
   }
   save(false);
 
@@ -1125,9 +1139,10 @@ function dashView(){
 
 // ===================== POS (BILLING) =====================
 function posView(){
-  // Keep every unpaid, non-voided order active until payment or Day End.
-  // Printing the customer bill and starting another order must never remove this check.
+  const todayRange = getRange("today");
+  // Dine-in checks remain live and payable even after printing the customer bill or starting another order.
   const live = S.orders.filter(o=>!o.voided && !o.paid && !o.dayClosedAt)
+    .filter(o=>o.type==="Dine in" || (!o.billDraft && !o.kdsArchivedAt && inRange(o.at,todayRange)))
     .filter(o=>filt==="All"||(filt==="Held"?o.parked:(o.type===filt||o.status===filt)));
   const items = S.menu.filter(m=>(cat==="All"||m.c===cat));
   const t = totals();
@@ -1151,6 +1166,7 @@ function posView(){
           <div class="d-flex justify-content-between align-items-center"><b>#${o.id}</b><span class="chip ${o.parked?"warn":o.status==="Ready"?"ok":""}">${o.parked?"Held":o.status}</span></div>
           <div class="small my-1">${o.type==="Dine in"?"Table "+tn(o.table):o.type} • <span class="mute">${ageTxt(o)}</span></div>
           <div class="d-flex justify-content-between align-items-center"><b class="mono">${rs(o.total)}</b>${o.paid?'<span class="chip ok">Paid</span>':'<span class="small mute">Unpaid</span>'}</div>
+          ${o.type==="Dine in"&&!o.paid&&!o.voided?'<div class="d-flex justify-content-end mt-2"><button type="button" class="btn btn-sm btn-primary" onclick="event.stopPropagation();openOrderForPayment('+o.id+')">Settle / Pay</button></div>':""}
         </div>`).join("") || `<div class="card-box py-2 px-3 small mute w-100">No active orders. Tap menu items below to start.</div>`}
       </div>
       <div class="cats mb-3">
@@ -1596,8 +1612,8 @@ function savePaymentMethod(id){
 
 function history(){
   const list = S.orders.filter(o=>{
-    // Active unpaid dine-in checks stay in the live POS strip until Pay completes.
-    if(o.type==="Dine in" && !o.paid && !o.voided) return false;
+    // Active unpaid dine-in checks belong in Billing. Day-closed unpaid checks remain in History.
+    if(o.type==="Dine in" && !o.paid && !o.voided && !o.dayClosedAt) return false;
     const hay=`#${o.id} ${o.ref||""} ${o.type} ${o.method} ${who("cust",o.cust)} ${o.lines.map(l=>l.n).join(" ")}`.toLowerCase();
     if(histSearch&&!hay.includes(histSearch.toLowerCase())) return false;
     if(histType!=="All"&&o.type!==histType) return false;
