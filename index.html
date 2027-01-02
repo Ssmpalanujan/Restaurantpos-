@@ -380,6 +380,8 @@ body.density-spacious .card-box{padding:24px}
   border-radius:50%;font-size:11px;display:grid;place-items:center;cursor:pointer;padding:0;
 }
 .hdr-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.pos-update-available{background:#ffe066!important;color:#171717!important;border:1px solid #e0b52d!important;font-weight:800!important;white-space:nowrap;box-shadow:0 0 0 2px rgba(255,224,102,.18)}
+.pos-update-available:hover{background:#ffd43b!important;color:#111!important}
 .hdr-pill{
   height:36px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:700;
   display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
@@ -1185,23 +1187,26 @@ function openUpdatePanel(){
   );
 }
 function syncUpdateButton(){
-  const actions = document.querySelector(".hdr-actions");
+  // Always target the live global header, not a stale element from a previous render.
+  const actions = document.querySelector("#nav .top-bar .hdr-actions");
   if(!actions) return;
-  // The nav can be rebuilt during route changes; always reconcile the button with the latest manifest state.
   let button = actions.querySelector("#pos-update-button");
   if(UPDATE_AVAILABLE){
     if(!button){
       button = document.createElement("button");
       button.type = "button";
       button.id = "pos-update-button";
-      button.className = "btn btn-sm btn-warning hdr-cta";
+      button.className = "btn btn-sm hdr-cta pos-update-available";
       button.innerHTML = "↻ <span>Update</span>";
       button.addEventListener("click", openUpdatePanel);
       const anchor = actions.querySelector(".hdr-ico-btn");
       actions.insertBefore(button, anchor || null);
     }
-    button.title = "Update available: v" + String(REMOTE_RELEASE?.version || "new");
-  } else if(button){ button.remove(); }
+    button.title = "New POS version available: v" + String(REMOTE_RELEASE?.version || "new");
+    button.setAttribute("aria-label", "Update POS to version " + String(REMOTE_RELEASE?.version || "new"));
+  } else if(button){
+    button.remove();
+  }
 }
 async function checkForUpdates(){
   if(location.protocol === "file:" || _updateCheckRunning) return;
@@ -4105,6 +4110,7 @@ function draw(){
   const key = a && a.tagName==="INPUT" && $("#app").contains(a) ? a.getAttribute("placeholder") : null;
   const pos = key ? a.selectionStart : null;
   $("#app").innerHTML = views[view]();
+  syncUpdateButton();
   if(key){
     const el = [...$("#app").querySelectorAll("input")].find(x=>x.getAttribute("placeholder")===key);
     if(el){ el.focus(); if(pos!==null) el.setSelectionRange(pos,pos); }
@@ -4390,8 +4396,10 @@ if(new URLSearchParams(location.search).has("_pos_update")){
   history.replaceState(null, "", cleanUrl.toString());
 }
 setTimeout(()=>checkForUpdates(), 700);
-setInterval(()=>checkForUpdates(), 60000);
+setInterval(()=>checkForUpdates(), 30000);
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) checkForUpdates(); });
+window.addEventListener("focus", ()=>checkForUpdates());
+window.addEventListener("online", ()=>checkForUpdates());
 </script>
 </body>
 </html>
