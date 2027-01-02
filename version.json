@@ -1,11 +1,10 @@
 {
-  "version": "1.0.16",
-  "buildId": "0f1e86b3a47f92a8fd50667d42863520b4b7d186",
+  "version": "1.0.17",
+  "buildId": "day-history-reports-page-20270102",
   "date": "2027-01-02",
-  "title": "fix: correct Day Closed History JavaScript syntax",
+  "title": "Move Day Closed History to Reports",
   "details": [
-    "Change summary: fix: correct Day Closed History JavaScript syntax",
-    "Source commit: 0f1e86b.",
-    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
+    "Removed Day Closed History from the global header.",
+    "Added Day Closed History beside the existing Reports page actions under the Reports heading."
   ]
 }
