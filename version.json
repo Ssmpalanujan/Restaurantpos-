@@ -1,11 +1,11 @@
 {
-  "version": "1.0.9",
-  "buildId": "699c313701b33e9b895131a1fc4c76bf391a02f5",
+  "version": "1.0.10",
+  "buildId": "33d5d02f92da3e7f8049a554ff74bfa3c9f8e3d0",
   "date": "2027-01-02",
-  "title": "Align menu card actions with centered delete modal",
+  "title": "chore: bump POS release for tax removal and day close history",
   "details": [
-    "Change summary: Align menu card actions with centered delete modal",
-    "Source commit: 699c313.",
+    "Change summary: chore: bump POS release for tax removal and day close history",
+    "Source commit: 33d5d02.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
