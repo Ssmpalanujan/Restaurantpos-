@@ -1,11 +1,11 @@
 {
-  "version": "1.0.28",
-  "buildId": "pos-update-detection-and-version-order-20270102-1028",
+  "version": "1.0.29",
+  "buildId": "aa58893b54602524ea84a61d92b0a2df018fb180",
   "date": "2027-01-02",
-  "title": "Fix update detection and version ordering",
+  "title": "fix: detect POS updates and sort release history correctly",
   "details": [
-    "Fixed version and build ID checks so older loaded clients detect newly deployed releases.",
-    "Improved header Update button synchronization when the app header is rebuilt or the browser tab regains focus.",
-    "Added the latest known release notes and sorted the Updates table by semantic version, newest first."
+    "Change summary: fix: detect POS updates and sort release history correctly",
+    "Source commit: aa58893.",
+    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
