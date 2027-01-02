@@ -3,8 +3,8 @@
 const DEFAULT_MENU = [];
 // ===================== APP VERSION & RELEASE NOTES =====================
 // ===================== VERSION CHECK & UPDATE MANAGEMENT =====================
-const APP_VERSION = "1.0.37";
-const APP_BUILD_ID = "47dc256756afd7bb84a1355d47bba185e420d180";
+const APP_VERSION = "1.0.32";
+const APP_BUILD_ID = "ea07e104248604063c2cdb4ad03e950496e18145";
 const RELEASE_NOTES = [
   {date:"2027-01-02", version:"1.0.3", title:"Reliable update detection and unpaid order safety", details:[
     "Added version checking against the deployed version manifest.",

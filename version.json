@@ -1,10 +1,11 @@
 {
-  "version": "1.0.31",
-  "buildId": "47dc256756afd7bb84a1355d47bba185e420d180",
+  "version": "1.0.32",
+  "buildId": "ea07e104248604063c2cdb4ad03e950496e18145",
   "date": "2027-01-02",
-  "title": "Preparing sequential release v1.0.32",
+  "title": "fix: show automatic POS update prompt and sequence release to v1.0.32",
   "details": [
-    "The next release will be v1.0.32, following v1.0.31.",
-    "Automatic update popup and persistent header update button."
+    "Change summary: fix: show automatic POS update prompt and sequence release to v1.0.32",
+    "Source commit: ea07e10.",
+    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
