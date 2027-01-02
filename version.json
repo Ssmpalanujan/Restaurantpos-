@@ -1,11 +1,11 @@
 {
-  "version": "1.0.5",
-  "buildId": "546c609f2ace3c4f5209e53771963b5c324a0afb",
+  "version": "1.0.6",
+  "buildId": "37de07e6034edd68507ee66efd88d3bb4f1fff76",
   "date": "2027-01-02",
-  "title": "Fix dine-in bill persistence and add quick settle payment",
+  "title": "Sync dine-in settle action and active order persistence",
   "details": [
-    "Change summary: Fix dine-in bill persistence and add quick settle payment",
-    "Source commit: 546c609.",
+    "Change summary: Sync dine-in settle action and active order persistence",
+    "Source commit: 37de07e.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
