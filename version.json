@@ -1,11 +1,11 @@
 {
-  "version": "1.0.22",
-  "buildId": "updates-table-release-history-20270102",
+  "version": "1.0.23",
+  "buildId": "bc8cd512dfb8ded075bf8303b6c6a699b4e84b9d",
   "date": "2027-01-02",
-  "title": "POS Updates release history table",
+  "title": "ui: show complete POS update history in structured table",
   "details": [
-    "Replaced update cards with a structured release-history table.",
-    "Displays version, release date, update title, and detailed changes.",
-    "Includes all release notes currently recorded in the application."
+    "Change summary: ui: show complete POS update history in structured table",
+    "Source commit: bc8cd51.",
+    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
