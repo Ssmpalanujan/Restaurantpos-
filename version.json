@@ -1,11 +1,11 @@
 {
-  "version": "1.0.32",
-  "buildId": "ea07e104248604063c2cdb4ad03e950496e18145",
+  "version": "1.0.33",
+  "buildId": "5a3626d2e55917586a4a2ea7b442b6e078e09a7a",
   "date": "2027-01-02",
-  "title": "fix: show automatic POS update prompt and sequence release to v1.0.32",
+  "title": "fix: regenerate update release metadata and retry popup detection",
   "details": [
-    "Change summary: fix: show automatic POS update prompt and sequence release to v1.0.32",
-    "Source commit: ea07e10.",
+    "Change summary: fix: regenerate update release metadata and retry popup detection",
+    "Source commit: 5a3626d.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
