@@ -1,11 +1,11 @@
 {
-  "version": "1.0.7",
-  "buildId": "8133b53f969cef08e8e7ea4135f02118bddb1f0e",
+  "version": "1.0.8",
+  "buildId": "1a1b053e3f2fee9274ef6295225d7ce6a0ebcf04",
   "date": "2027-01-02",
-  "title": "Improve Settings Updates page layout and responsive alignment",
+  "title": "Use centered delete confirmation modal and align menu card actions",
   "details": [
-    "Change summary: Improve Settings Updates page layout and responsive alignment",
-    "Source commit: 8133b53.",
+    "Change summary: Use centered delete confirmation modal and align menu card actions",
+    "Source commit: 1a1b053.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
