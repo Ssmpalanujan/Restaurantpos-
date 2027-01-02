@@ -1182,15 +1182,15 @@ function openUpdatePanel(automatic=false){
   const details = Array.isArray(latest.details) ? latest.details : [];
   openModal(
     "<div class=\"d-flex align-items-start justify-content-between gap-3 mb-3\">" +
-      "<div><h5 class=\"fw-bold mb-1\">POS Update</h5><div class=\"small mute\">Installed version v" + esc(APP_VERSION) + "</div></div>" +
-      "<button class=\"btn btn-sm btn-outline-secondary\" onclick=\"closeModal()\">✕</button>" +
+      "<div><h5 class=\"fw-bold mb-1\">" + (automatic ? "New POS update available" : "POS Update") + "</h5><div class=\"small mute\">Installed version v" + esc(APP_VERSION) + "</div></div>" +
+      "<button class=\"btn btn-sm btn-outline-secondary\" onclick=\"dismissUpdatePrompt()\">✕</button>" +
     "</div>" +
     "<div class=\"card-box mb-3\">" +
       "<div class=\"d-flex justify-content-between gap-2\"><b>v" + esc(latest.version || APP_VERSION) + " · " + esc(latest.title || "POS update") + "</b><span class=\"small mute\">" + esc(latest.date || "") + "</span></div>" +
       "<ul class=\"small mt-2 mb-0\">" + details.map(d => "<li>" + esc(d) + "</li>").join("") + "</ul>" +
     "</div>" +
     "<div class=\"small mute mb-3\">Update reloads the POS code. Saved POS data is not intentionally cleared.</div>" +
-    "<div class=\"d-flex gap-2 justify-content-end\"><button class=\"btn btn-outline-secondary\" onclick=\"closeModal()\">Later</button><button class=\"btn btn-primary\" onclick=\"updateNow()\">Update Now</button></div>"
+    "<div class=\"d-flex gap-2 justify-content-end\"><button class=\"btn btn-outline-secondary\" onclick=\"dismissUpdatePrompt()\">Later</button><button class=\"btn btn-primary\" onclick=\"updateNow()\">Update Now</button></div>"
   );
 }
 function dismissUpdatePrompt(){
