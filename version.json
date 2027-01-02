@@ -1,11 +1,11 @@
 {
-  "version": "1.0.12",
-  "buildId": "1950c8318e970427e080cde369b16436359c3282",
+  "version": "1.0.13",
+  "buildId": "4de8adee8fc7d02576c27bd12aa986ecc9ab3068",
   "date": "2027-01-02",
-  "title": "chore: bump POS version for tax removal and day close history",
+  "title": "fix: prevent blank extra pages in browser printing",
   "details": [
-    "Change summary: chore: bump POS version for tax removal and day close history",
-    "Source commit: 1950c83.",
+    "Change summary: fix: prevent blank extra pages in browser printing",
+    "Source commit: 4de8ade.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
