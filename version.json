@@ -1,11 +1,11 @@
 {
-  "version": "1.0.35",
-  "buildId": "c4462f2248b776a40e77e484a46cdb4ae22e4699",
+  "version": "1.0.36",
+  "buildId": "9707328a71d977bd9178c40ae043c02de4fe2355",
   "date": "2027-01-02",
-  "title": "fix: preserve configured thermal receipt width when printing",
+  "title": "fix: restore receipt business details and align bill rows",
   "details": [
-    "Change summary: fix: preserve configured thermal receipt width when printing",
-    "Source commit: c4462f2.",
+    "Change summary: fix: restore receipt business details and align bill rows",
+    "Source commit: 9707328.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
