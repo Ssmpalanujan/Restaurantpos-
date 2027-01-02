@@ -697,6 +697,16 @@ body.density-spacious .card-box{padding:24px}
   #bill .noprint{display:none!important}
 }
 
+.updates-table-wrap{width:100%;overflow-x:auto;}
+.updates-table{min-width:1000px;width:100%;font-size:13px;}
+.updates-table thead th{background:var(--soft);color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:14px 16px;white-space:nowrap;border-bottom:1px solid var(--line);}
+.updates-table tbody td{padding:16px;vertical-align:top;border-bottom:1px solid var(--line);}
+.updates-table tbody tr:last-child td{border-bottom:0;}
+.updates-table .updates-title{font-weight:650;min-width:220px;max-width:300px;}
+.updates-details{min-width:360px;padding-left:18px;}
+.updates-details li{margin-bottom:7px;line-height:1.5;}
+.updates-details li:last-child{margin-bottom:0;}
+@media(max-width:768px){.updates-table{min-width:900px}.updates-table tbody td{padding:12px;}}
 /* ===== Refined UI ===== */
 .card-box,.kpi-card{border-radius:16px}
 .page-ico{width:42px;height:42px;border-radius:12px}
@@ -1081,10 +1091,40 @@ main#app {
 const DEFAULT_MENU = [];
 // ===================== APP VERSION & RELEASE NOTES =====================
 // ===================== VERSION CHECK & UPDATE MANAGEMENT =====================
-const APP_VERSION = "1.0.21";
-const APP_BUILD_ID = "0ca197cc70a946aeb4aa37794ec413f29f37dd68";
+const APP_VERSION = "1.0.22";
+const APP_BUILD_ID = "updates-table-release-history-20270102";
 const RELEASE_NOTES = [
-  {date:"2027-01-02", version:"1.0.11", title:"Remove tax and add Day Closed History", details:["Removed tax settings and tax calculation from POS totals.","Removed tax lines from receipts and reports.","Moved Day Start / Day End to the left and added Day Closed History."]},
+  {date:"2027-01-02", version:"1.0.22", title:"Updates page redesigned as a complete release table", details:[
+    "Replaced separate update cards with one structured table showing version, release date, update title, and detailed changes.",
+    "Included all release notes currently available in the project, newest first.",
+    "Added a responsive table container so details remain readable on desktop and smaller screens."
+  ]},
+  {date:"2027-01-02", version:"1.0.21", title:"Day Closed History layout and Reports access", details:[
+    "Day Closed History is available from the Reports page beside the existing report actions, not in the global header.",
+    "Expanded the history dialog and improved table spacing for easier review of saved day-closing records."
+  ]},
+  {date:"2027-01-02", version:"1.0.20", title:"Wider Day Closed History view", details:[
+    "Expanded the Day Closed History dialog to use most of the screen width.",
+    "Improved closing-history table spacing and horizontal scrolling on smaller screens."
+  ]},
+  {date:"2027-01-02", version:"1.0.17", title:"Move Day Closed History to Reports", details:[
+    "Removed Day Closed History from the global header.",
+    "Added the button beside the existing Reports actions."
+  ]},
+  {date:"2027-01-02", version:"1.0.14", title:"Blank POS screen fix", details:[
+    "Fixed a JavaScript syntax error that prevented the POS from rendering.",
+    "Kept the Day Closed History feature and earlier printing changes."
+  ]},
+  {date:"2027-01-02", version:"1.0.13", title:"Single-page browser printing improvements", details:[
+    "Removed forced page breaks that could create unnecessary blank pages.",
+    "Print preview hides the rest of the POS and focuses on the active bill or ticket.",
+    "Very long content can still span pages if it exceeds the selected paper size."
+  ]},
+  {date:"2027-01-02", version:"1.0.11", title:"Remove tax and add Day Closed History", details:[
+    "Removed tax settings and tax calculation from POS totals.",
+    "Removed tax lines from receipts and reports.",
+    "Moved Day Start / Day End to the left and added Day Closed History."
+  ]},
   {date:"2027-01-02", version:"1.0.3", title:"Reliable update detection and unpaid order safety", details:[
     "Added version checking against the deployed version manifest.",
     "The header Update button appears only when a newer build is available.",
@@ -3921,22 +3961,35 @@ function settingsView(){
       </div></div>
     </div>`;
   } else if(setTab==="updates") {
+    const updateRows = (REMOTE_RELEASE ? [REMOTE_RELEASE, ...RELEASE_NOTES.filter(r=>String(r.version)!==String(REMOTE_RELEASE.version))] : RELEASE_NOTES)
+      .sort((a,b)=>String(b.version).localeCompare(String(a.version),undefined,{numeric:true}));
     body = `<div class="updates-page w-100">
       <div class="card-box mb-3">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
           <div class="min-w-0">
             <h4 class="fw-bold mb-1">POS Updates</h4>
-            <p class="small mute mb-2">Review the latest release, update date, and changes included in each version.</p>
+            <p class="small mute mb-2">Complete release history with version, date, update title, and details.</p>
             <div class="d-flex flex-wrap align-items-center gap-2"><span class="chip ok">Current version v${APP_VERSION}</span><span class="small mute">Automatic update checks enabled</span></div>
           </div>
           <button type="button" class="btn btn-primary flex-shrink-0" onclick="updateNow()">↻ Update Now</button>
         </div>
       </div>
-      <div class="row g-3">
-        ${(REMOTE_RELEASE ? [REMOTE_RELEASE, ...RELEASE_NOTES.filter(r=>String(r.version)!==String(REMOTE_RELEASE.version))] : RELEASE_NOTES).map(r=>`<div class="col-12 col-xl-6"><article class="card-box h-100 p-3"><div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3"><div class="min-w-0"><div class="small mute text-uppercase mb-1">Version ${esc(r.version)}</div><h6 class="fw-bold mb-0">${esc(r.title)}</h6></div><span class="small mute text-nowrap">${esc(r.date)}</span></div><ul class="small mb-0 ps-3">${r.details.map(d=>`<li class="mb-2">${esc(d)}</li>`).join("")}</ul></article></div>`).join("")}
+      <div class="card-box p-0">
+        <div class="table-responsive updates-table-wrap">
+          <table class="table table-hover align-middle mb-0 updates-table">
+            <thead><tr><th scope="col">Version</th><th scope="col">Release date</th><th scope="col">Update</th><th scope="col">Changes and information</th></tr></thead>
+            <tbody>${updateRows.map(r=>`<tr>
+              <td class="text-nowrap"><span class="chip ${String(r.version)===String(APP_VERSION)?"ok":"neutral"}">v${esc(r.version)}</span>${String(r.version)===String(APP_VERSION)?'<div class="small mute mt-1">Installed</div>':""}</td>
+              <td class="text-nowrap">${esc(r.date || "—")}</td>
+              <td class="updates-title">${esc(r.title || "POS update")}</td>
+              <td><ul class="updates-details mb-0 ps-3">${(Array.isArray(r.details)?r.details:[]).map(d=>`<li>${esc(d)}</li>`).join("")}</ul></td>
+            </tr>`).join("")}</tbody>
+          </table>
+        </div>
       </div>
-      <div class="small mute mt-3 px-1">Updates are checked automatically. Use Update Now to load the latest deployed version; saved POS data is not intentionally cleared.</div>
+      <div class="small mute mt-3 px-1">Updates are checked automatically. Use Update Now to load the latest deployed version. Saved POS data is not intentionally cleared. This list includes the release notes currently recorded in this project.</div>
     </div>`;
+
   
   } else {
     body = `<div class="card-box" style="max-width:700px">
