@@ -1,12 +1,11 @@
 {
-  "version": "1.0.3",
-  "buildId": "initial-1.0.3",
+  "version": "1.0.4",
+  "buildId": "39c2592404a1c468e36ad380aae6fe2705e19053",
   "date": "2027-01-02",
-  "title": "Automatic update detection and unpaid order safety",
+  "title": "Automate POS version increments and update availability",
   "details": [
-    "Added automatic checks against the deployed version manifest.",
-    "The header Update button appears only when a newer build is available and hides after the updated build loads.",
-    "Settings > Updates shows the latest release date and short change notes.",
-    "Unpaid dine-in orders remain visible after printing and starting a new order."
+    "Change summary: Automate POS version increments and update availability",
+    "Source commit: 39c2592.",
+    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
