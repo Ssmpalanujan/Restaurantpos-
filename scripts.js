@@ -993,7 +993,7 @@ function dashView(){
 // ===================== POS (BILLING) =====================
 function posView(){
   const todayRange = getRange("today");
-  const live = S.orders.filter(o=>!o.voided && !o.paid && !o.billDraft && !o.kdsArchivedAt && inRange(o.at,todayRange))
+  const live = S.orders.filter(o=>!o.voided && !o.paid && (!o.billDraft || o.type==="Dine in") && !o.kdsArchivedAt && inRange(o.at,todayRange))
     .filter(o=>filt==="All"||(filt==="Held"?o.parked:(o.type===filt||o.status===filt)));
   const items = S.menu.filter(m=>(cat==="All"||m.c===cat));
   const t = totals();
@@ -1462,6 +1462,8 @@ function savePaymentMethod(id){
 
 function history(){
   const list = S.orders.filter(o=>{
+    // Active unpaid dine-in checks stay in the live POS strip until Pay completes.
+    if(o.type==="Dine in" && !o.paid && !o.voided) return false;
     const hay=`#${o.id} ${o.ref||""} ${o.type} ${o.method} ${who("cust",o.cust)} ${o.lines.map(l=>l.n).join(" ")}`.toLowerCase();
     if(histSearch&&!hay.includes(histSearch.toLowerCase())) return false;
     if(histType!=="All"&&o.type!==histType) return false;
