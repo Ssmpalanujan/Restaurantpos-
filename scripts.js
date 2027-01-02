@@ -1004,7 +1004,7 @@ function dashView(){
 // ===================== POS (BILLING) =====================
 function posView(){
   const todayRange = getRange("today");
-  const live = S.orders.filter(o=>!o.voided && !o.paid && (!o.billDraft || o.type==="Dine in") && (o.type==="Dine in" || !o.kdsArchivedAt) && inRange(o.at,todayRange))
+  const live = S.orders.filter(o=>!o.voided && !o.paid && !o.dayClosedAt && inRange(o.at,todayRange))
     .filter(o=>filt==="All"||(filt==="Held"?o.parked:(o.type===filt||o.status===filt)));
   const items = S.menu.filter(m=>(cat==="All"||m.c===cat));
   const t = totals();
