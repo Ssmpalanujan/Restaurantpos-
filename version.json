@@ -1,11 +1,11 @@
 {
-  "version": "1.0.18",
-  "buildId": "bf5aeeb68e3f1e7d2ea8e3a93fa483eb4d61e4b9",
+  "version": "1.0.19",
+  "buildId": "e2d1aafb9f165c8d976b8dd88f15ca368b1fb8f1",
   "date": "2027-01-02",
-  "title": "ui: move Day Closed History to Reports actions",
+  "title": "chore: publish Reports button placement update 1.0.17",
   "details": [
-    "Change summary: ui: move Day Closed History to Reports actions",
-    "Source commit: bf5aeeb.",
+    "Change summary: chore: publish Reports button placement update 1.0.17",
+    "Source commit: e2d1aaf.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
