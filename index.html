@@ -668,25 +668,27 @@ body.density-spacious .card-box{padding:24px}
 #toast .toast-action:hover{background:#fee2e2}
 
 @media print{
-  /* Print every KOT/BOT slip in the #bill overlay. The overlay scroll container
-     must not clip the second ticket when both are generated for one order. */
-  html,body{height:auto!important;min-height:0!important;overflow:visible!important}
-  header,main,#toast,#modal,.bottom-nav,.noprint{display:none!important}
-  body{padding:0!important;margin:0!important;background:#fff!important}
+  /* Print only the active bill/ticket preview. Never force an extra page
+     after a slip: the old page-break rule created blank second pages. */
+  @page{margin:6mm}
+  html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}
+  body{padding:0!important;margin:0!important}
+  body > *:not(#bill){display:none!important}
   #bill:not(:empty){
     position:static!important;inset:auto!important;z-index:auto!important;
-    width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+    width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
     overflow:visible!important;display:block!important;transform:none!important;
     background:#fff!important;backdrop-filter:none!important;padding:0!important;margin:0!important;
   }
   #bill .slip{
     display:block!important;visibility:visible!important;opacity:1!important;
     position:static!important;overflow:visible!important;height:auto!important;max-height:none!important;
+    box-sizing:border-box!important;width:100%!important;max-width:100%!important;
     box-shadow:none!important;margin:0!important;border-radius:0!important;
     break-inside:avoid!important;page-break-inside:avoid!important;
-    break-after:page;page-break-after:always;
+    break-after:auto!important;page-break-after:auto!important;
   }
-  #bill .slip:last-of-type{break-after:auto!important;page-break-after:auto!important}
+  #bill .noprint{display:none!important}
 }
 
 /* ===== Refined UI ===== */
