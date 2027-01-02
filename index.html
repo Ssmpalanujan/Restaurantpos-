@@ -473,6 +473,14 @@ body.density-spacious .card-box{padding:24px}
 .menu-card:hover{border-color:var(--ink-2)}
 .menu-card.sel{border-color:var(--teal);background:var(--soft)}
 .menu-card.sold{opacity:.55;cursor:not-allowed}
+.menu-card-actions{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+  width:100%;margin-top:auto;align-items:stretch;
+}
+.menu-card-actions .btn{
+  width:100%;min-width:0;padding:.34rem .2rem;font-size:.78rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
 .plate{
   width:100%;height:112px;border-radius:11px;
   display:grid;place-items:center;font-size:44px;
@@ -2842,8 +2850,32 @@ function delCat(name, returnItemId=null){
 function dupItem(id){ load(); const m=S.menu.find(x=>x.id==id); if(m) S.menu.push({...m,id:Date.now(),n:m.n+" (Copy)"}); save(); toast("Duplicated.","ok"); }
 function soldOut(id){ load(); const m=S.menu.find(x=>x.id==id); if(m) m.out=!m.out; save(); }
 function delItem(id){
-  if([...S.orders.filter(o=>!o.paid&&!o.voided).flatMap(o=>o.lines.map(l=>l.id)),...Object.keys(cart)].some(x=>x==id)) return toast("Item is in an open order.","bad");
-  if(sure("m"+id)){ S.menu=S.menu.filter(m=>m.id!==id); save(); }
+  load();
+  if([...S.orders.filter(o=>!o.paid&&!o.voided).flatMap(o=>o.lines.map(l=>l.id)),...Object.keys(cart)].some(x=>x==id)){
+    return toast("Item is in an open order.","bad");
+  }
+  const item=S.menu.find(m=>m.id==id);
+  if(!item) return toast("Menu item not found.","bad");
+  openModal(`<div class="text-center py-2">
+    <div class="kpi-ico warn mx-auto mb-3">${ico("Trash",20)}</div>
+    <h5 class="fw-bold mb-2">Delete menu item?</h5>
+    <p class="mute mb-4">Are you sure you want to delete <b>${esc(item.n||"this item")}</b>? This action cannot be undone.</p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      <button type="button" class="btn btn-outline-secondary" onclick="closeModal()">Cancel</button>
+      <button type="button" class="btn btn-danger" onclick="confirmDeleteMenuItem(${id})">Delete Item</button>
+    </div>
+  </div>`);
+}
+function confirmDeleteMenuItem(id){
+  load();
+  if([...S.orders.filter(o=>!o.paid&&!o.voided).flatMap(o=>o.lines.map(l=>l.id)),...Object.keys(cart)].some(x=>x==id)){
+    closeModal();
+    return toast("Item is in an open order.","bad");
+  }
+  S.menu=S.menu.filter(m=>m.id!=id);
+  closeModal();
+  save();
+  toast("Menu item deleted.","ok");
 }
 function menuView(){
   const catList = getMenuCats();
@@ -2870,14 +2902,14 @@ function menuView(){
           <button class="btn btn-sm btn-outline-secondary" onclick="soldOut(${m.id})">${m.out?"Enable":"Out"}</button>
           <button class="btn btn-sm btn-outline-secondary" onclick="dupItem(${m.id})">Copy</button>
           <button class="btn btn-sm btn-outline-primary" onclick="editItem(${m.id})">Edit</button>
-          ${delBtn("m"+m.id,`delItem(${m.id})`)}
+          <button type="button" class="btn btn-sm btn-outline-danger" onclick="delItem(${m.id})">Delete</button>
         </td>
       </tr>`).join("")}</tbody>
     </table></div></div>`:`<div class="menu-grid">${shown.map(m=>`<div class="menu-card ${m.out?"sold":""}" style="cursor:default">
       <div class="plate">${m.img?`<img src="${m.img}" alt="">`:m.e}<span class="veg-pos"><i class="veg-dot ${m.veg?"":"nv"}"></i></span>${m.out?'<span class="sold-tag">Sold Out</span>':""}</div>
       <div class="menu-title">${esc(m.n)}</div>
       <div class="d-flex justify-content-between align-items-center"><b class="mono text-teal">${rs(m.p)}</b><span class="small mute">${esc(m.c)}</span></div>
-      <div class="d-flex gap-1"><button class="btn btn-sm btn-outline-secondary flex-fill" onclick="soldOut(${m.id})">${m.out?"On":"Out"}</button><button class="btn btn-sm btn-outline-primary" onclick="editItem(${m.id})">Edit</button>${delBtn("m"+m.id,`delItem(${m.id})`,"Del")}</div>
+      <div class="menu-card-actions"><button type="button" class="btn btn-sm btn-outline-secondary" onclick="soldOut(${m.id})">${m.out?"On":"Out"}</button><button type="button" class="btn btn-sm btn-outline-primary" onclick="editItem(${m.id})">Edit</button><button type="button" class="btn btn-sm btn-outline-danger" onclick="delItem(${m.id})">Del</button></div>
     </div>`).join("")}</div>`}
   `;
 }
