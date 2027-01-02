@@ -1,11 +1,10 @@
 {
-  "version": "1.0.19",
-  "buildId": "e2d1aafb9f165c8d976b8dd88f15ca368b1fb8f1",
+  "version": "1.0.20",
+  "buildId": "day-history-full-page-layout-20270102",
   "date": "2027-01-02",
-  "title": "chore: publish Reports button placement update 1.0.17",
+  "title": "Full-width Day Closed History",
   "details": [
-    "Change summary: chore: publish Reports button placement update 1.0.17",
-    "Source commit: e2d1aaf.",
-    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
+    "Expanded Day Closed History from a narrow dialog to a wide page-like panel.",
+    "Improved table column spacing and horizontal scrolling for smaller screens."
   ]
 }
