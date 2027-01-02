@@ -1,11 +1,10 @@
 {
-  "version": "1.0.37",
+  "version": "1.0.31",
   "buildId": "47dc256756afd7bb84a1355d47bba185e420d180",
   "date": "2027-01-02",
-  "title": "fix: render Food sold report and detect header update action",
+  "title": "Preparing sequential release v1.0.32",
   "details": [
-    "Change summary: fix: render Food sold report and detect header update action",
-    "Source commit: 47dc256.",
-    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
+    "The next release will be v1.0.32, following v1.0.31.",
+    "Automatic update popup and persistent header update button."
   ]
 }
