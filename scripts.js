@@ -2862,7 +2862,7 @@ function draw(){
               :`<button type="button" class="btn btn-sm btn-success hdr-cta" onclick="openDayStartModal()" title="Start Day">${ico("Sun",15)} <span class="d-none d-md-inline">Day Start</span></button>`}
             ${hasUnappliedUpdate()?`<button type="button" class="btn btn-sm btn-warning hdr-cta" onclick="openUpdatePanel()" title="Update available: v${APP_VERSION}">↻ <span>Update</span></button>`:""}
             <button type="button" class="hdr-ico-btn" title="Toggle Light / Dark" onclick="theme()">${isDark()?ico("Sun",17):ico("Moon",17)}</button>
-            ${can("POS")?`<button type="button" class="btn btn-primary hdr-cta" onclick="reset();nav('POS')">${ico("Plus",16)} <span class="d-none d-sm-inline">New Order</span></button>`:""}
+            ${can("POS")?`<button type="button" class="btn btn-primary hdr-cta" onclick="startNewOrder()">${ico("Plus",16)} <span class="d-none d-sm-inline">New Order</span></button>`:""}
             <button type="button" class="hdr-pill click" onclick="lockApp()" title="Lock / switch user">🔒 ${esc(me().v[0])}</button>
           </div>
         </div>
