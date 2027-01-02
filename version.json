@@ -1,11 +1,11 @@
 {
-  "version": "1.0.21",
-  "buildId": "0ca197cc70a946aeb4aa37794ec413f29f37dd68",
+  "version": "1.0.22",
+  "buildId": "updates-table-release-history-20270102",
   "date": "2027-01-02",
-  "title": "ui: expand Day Closed History to full-width page layout",
+  "title": "POS Updates release history table",
   "details": [
-    "Change summary: ui: expand Day Closed History to full-width page layout",
-    "Source commit: 0ca197c.",
-    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
+    "Replaced update cards with a structured release-history table.",
+    "Displays version, release date, update title, and detailed changes.",
+    "Includes all release notes currently recorded in the application."
   ]
 }
