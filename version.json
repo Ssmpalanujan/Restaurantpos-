@@ -1,11 +1,10 @@
 {
-  "version": "1.0.13",
-  "buildId": "4de8adee8fc7d02576c27bd12aa986ecc9ab3068",
+  "version": "1.0.14",
+  "buildId": "day-history-syntax-fix-20270102",
   "date": "2027-01-02",
-  "title": "fix: prevent blank extra pages in browser printing",
+  "title": "Fix blank POS screen",
   "details": [
-    "Change summary: fix: prevent blank extra pages in browser printing",
-    "Source commit: 4de8ade.",
-    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
+    "Fixed a JavaScript syntax error in the Day Closed History modal that prevented the POS from rendering.",
+    "Kept the browser printing fix and previous POS changes."
   ]
 }
