@@ -1847,7 +1847,7 @@ function menuView(){
       <div class="plate">${m.img?`<img src="${m.img}" alt="">`:m.e}<span class="veg-pos"><i class="veg-dot ${m.veg?"":"nv"}"></i></span>${m.out?'<span class="sold-tag">Sold Out</span>':""}</div>
       <div class="menu-title">${esc(m.n)}</div>
       <div class="d-flex justify-content-between align-items-center"><b class="mono text-teal">${rs(m.p)}</b><span class="small mute">${esc(m.c)}</span></div>
-      <div class="d-flex gap-1"><button class="btn btn-sm btn-outline-secondary flex-fill" onclick="soldOut(${m.id})">${m.out?"On":"Out"}</button><button class="btn btn-sm btn-outline-primary" onclick="editItem(${m.id})">Edit</button>${delBtn("m"+m.id,`delItem(${m.id})`,"Del")}</div>
+      <div class="menu-card-actions"><button type="button" class="btn btn-sm btn-outline-secondary" onclick="soldOut(${m.id})">${m.out?"On":"Out"}</button><button type="button" class="btn btn-sm btn-outline-primary" onclick="editItem(${m.id})">Edit</button><button type="button" class="btn btn-sm btn-outline-danger" onclick="delItem(${m.id})">Del</button></div>
     </div>`).join("")}</div>`}
   `;
 }
