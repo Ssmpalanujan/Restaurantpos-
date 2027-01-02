@@ -1,11 +1,11 @@
 {
-  "version": "1.0.33",
-  "buildId": "418343e73dbb514c2ad83531dd3b99b95c663be7",
+  "version": "1.0.34",
+  "buildId": "f4c778049cbbdcb4f6fa332449aa2babac11c7aa",
   "date": "2027-01-02",
-  "title": "chore: publish food sold layout update v1.0.31",
+  "title": "fix: reliably show POS update button in header",
   "details": [
-    "Change summary: chore: publish food sold layout update v1.0.31",
-    "Source commit: 418343e.",
+    "Change summary: fix: reliably show POS update button in header",
+    "Source commit: f4c7780.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
