@@ -2,8 +2,13 @@
 // ===================== STATE & SEED =====================
 const DEFAULT_MENU = [];
 // ===================== APP VERSION & RELEASE NOTES =====================
-const APP_VERSION = "1.0.2";
+const APP_VERSION = "1.0.3";
 const RELEASE_NOTES = [
+  {date:"2027-01-02", version:"1.0.3", title:"Dine-in unpaid checks remain active when starting another order", details:[
+    "Header New Order now resets only the order-entry panel and does not reload or modify saved orders.",
+    "Printing KOT/BOT tickets or a customer bill does not mark a dine-in order as paid or remove its Billing card.",
+    "An unpaid dine-in order remains selectable until Pay succeeds or Day End closes it."
+  ]},
   {date:"2027-01-02", version:"1.0.2", title:"Unpaid orders stay active; update indicator", details:[
     "Fixed unpaid dine-in checks disappearing after printing a customer bill and starting a new order.",
     "An unpaid dine-in order remains in Billing until payment succeeds or Day End closes it.",
@@ -849,16 +854,8 @@ function printStationSeparately(orderId, kind){
 }
 function startNewOrderFromPaid(){ closeModal(); reset(); nav("POS"); }
 function startNewOrder(){
-  // Starting another order only clears the composer; it must never close the selected check.
-  load();
-  const current = S.orders.find(o=>o.id==editing);
-  if(current && !current.paid && !current.voided && !current.dayClosedAt && current.type==="Dine in"){
-    current.billDraft = false;
-    delete current.kdsArchivedAt;
-    delete current.kdsArchiveReason;
-    current.status = current.status || "Pending Payment";
-    save(false);
-  }
+  // New Order only clears the entry panel. Never reload or mutate saved active checks here.
+  // Unpaid dine-in orders remain in the Billing strip until Pay succeeds or Day End closes them.
   reset();
   nav("POS");
 }
