@@ -1,11 +1,11 @@
 {
-  "version": "1.0.23",
-  "buildId": "bc8cd512dfb8ded075bf8303b6c6a699b4e84b9d",
+  "version": "1.0.24",
+  "buildId": "ed6ead338461323dc9fbaf07d1e93d9bd2a00de7",
   "date": "2027-01-02",
-  "title": "ui: show complete POS update history in structured table",
+  "title": "chore: publish POS updates table release 1.0.22",
   "details": [
-    "Change summary: ui: show complete POS update history in structured table",
-    "Source commit: bc8cd51.",
+    "Change summary: chore: publish POS updates table release 1.0.22",
+    "Source commit: ed6ead3.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
