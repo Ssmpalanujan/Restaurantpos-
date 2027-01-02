@@ -1,11 +1,11 @@
 {
-  "version": "1.0.26",
-  "buildId": "d232cb4a2c0fca3a8465cd1685599c619fde16fe",
+  "version": "1.0.27",
+  "buildId": "5a1b4ce47fdf80641c8c269a8be679afda624506",
   "date": "2027-01-02",
-  "title": "ui: align Food sold categories without uneven grid gaps",
+  "title": "chore: publish Food sold alignment update 1.0.25",
   "details": [
-    "Change summary: ui: align Food sold categories without uneven grid gaps",
-    "Source commit: d232cb4.",
+    "Change summary: chore: publish Food sold alignment update 1.0.25",
+    "Source commit: 5a1b4ce.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
