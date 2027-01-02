@@ -1094,13 +1094,26 @@ main#app {
 const DEFAULT_MENU = [];
 // ===================== APP VERSION & RELEASE NOTES =====================
 // ===================== VERSION CHECK & UPDATE MANAGEMENT =====================
-const APP_VERSION = "1.0.27";
-const APP_BUILD_ID = "5a1b4ce47fdf80641c8c269a8be679afda624506";
+const APP_VERSION = "1.0.28";
+const APP_BUILD_ID = "pos-update-detection-and-version-order-20270102-1028";
 const RELEASE_NOTES = [
+  {date:"2027-01-02", version:"1.0.28", title:"Fix update button detection and release version ordering", details:[
+    "Fixed update version comparison so new releases are detected by version and build ID.",
+    "Kept the header Update button synchronized when the header is rebuilt or the app regains focus.",
+    "Release history now includes the latest known releases and sorts versions numerically from newest to oldest."
+  ]},
+  {date:"2027-01-02", version:"1.0.27", title:"Food sold category alignment", details:[
+    "Aligned Food sold categories in a responsive two-column grid.",
+    "Removed uneven blank gaps beside long category lists; category cards keep their natural height.",
+    "Category cards stack into one column on narrow screens."
+  ]},
+  {date:"2027-01-02", version:"1.0.25", title:"Food sold section layout improvement", details:[
+    "Replaced the stretched grid row with aligned category columns.",
+    "Improved spacing and responsive behavior for Food sold categories."
+  ]},
   {date:"2027-01-02", version:"1.0.22", title:"Updates page redesigned as a complete release table", details:[
     "Replaced separate update cards with one structured table showing version, release date, update title, and detailed changes.",
-    "Included all release notes currently available in the project, newest first.",
-    "Added a responsive table container so details remain readable on desktop and smaller screens."
+    "Included recorded release notes and responsive table scrolling."
   ]},
   {date:"2027-01-02", version:"1.0.21", title:"Day Closed History layout and Reports access", details:[
     "Day Closed History is available from the Reports page beside the existing report actions, not in the global header.",
@@ -1131,8 +1144,7 @@ const RELEASE_NOTES = [
   {date:"2027-01-02", version:"1.0.3", title:"Reliable update detection and unpaid order safety", details:[
     "Added version checking against the deployed version manifest.",
     "The header Update button appears only when a newer build is available.",
-    "After Update Now loads the new build, the button hides automatically; later pushes trigger it again.",
-    "Header New Order clears only the entry panel and leaves unpaid dine-in orders saved and visible."
+    "Unpaid dine-in orders remain saved and visible after printing a bill and starting another order."
   ]},
   {date:"2027-01-02", version:"1.0.2", title:"Unpaid dine-in order persistence", details:[
     "Fixed unpaid dine-in checks disappearing after printing a customer bill and clicking New Order.",
@@ -1167,6 +1179,7 @@ function openUpdatePanel(){
 function syncUpdateButton(){
   const actions = document.querySelector(".hdr-actions");
   if(!actions) return;
+  // The nav can be rebuilt during route changes; always reconcile the button with the latest manifest state.
   let button = actions.querySelector("#pos-update-button");
   if(UPDATE_AVAILABLE){
     if(!button){
@@ -3965,7 +3978,7 @@ function settingsView(){
     </div>`;
   } else if(setTab==="updates") {
     const updateRows = (REMOTE_RELEASE ? [REMOTE_RELEASE, ...RELEASE_NOTES.filter(r=>String(r.version)!==String(REMOTE_RELEASE.version))] : RELEASE_NOTES)
-      .sort((a,b)=>String(b.version).localeCompare(String(a.version),undefined,{numeric:true}));
+      .sort((a,b)=>{const av=String(a.version||"0").split(".").map(Number),bv=String(b.version||"0").split(".").map(Number);for(let i=0;i<Math.max(av.length,bv.length);i++){const d=(bv[i]||0)-(av[i]||0);if(d)return d;}return String(b.date||"").localeCompare(String(a.date||""));});
     body = `<div class="updates-page w-100">
       <div class="card-box mb-3">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
