@@ -3856,7 +3856,7 @@ function settingsView(){
         <div><h5 class="fw-bold mb-1">POS Updates</h5><div class="small mute">Current version v${APP_VERSION}. Check what changed and when.</div></div>
         <button class="btn btn-primary btn-sm" onclick="updateNow()">↻ Update Now</button>
       </div>
-      ${RELEASE_NOTES.map(r=>`<div class="border rounded-3 p-3 mb-2">
+      ${(REMOTE_RELEASE ? [REMOTE_RELEASE, ...RELEASE_NOTES.filter(r=>String(r.version)!==String(REMOTE_RELEASE.version))] : RELEASE_NOTES).map(r=>`<div class="border rounded-3 p-3 mb-2">
         <div class="d-flex flex-wrap justify-content-between gap-2"><b>v${esc(r.version)} — ${esc(r.title)}</b><span class="small mute">${esc(r.date)}</span></div>
         <ul class="small mt-2 mb-0">${r.details.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>
       </div>`).join("")}
@@ -3913,7 +3913,7 @@ function draw(){
   setLocked(false);
   if(!can(view)) view = PAGES.find(can) || "POS";
   const openCnt = S.orders.filter(o=>!o.paid&&!o.voided&&!o.parked&&!o.kdsArchivedAt).length;
-  const sig = `${uid}|${view}|${S.set.name}|${S.set.navBadges}|${S.set.sound}|${(S.set.hide||[]).join(",")}|${isDark()}|${!!S.shift}|${openCnt}|${S.orders.filter(o=>!o.voided&&!o.parked&&o.status!=="Served").length}|${S.inv.filter(r=>+r.v[1]<=+r.v[3]).length}`;
+  const sig = `${uid}|${view}|${S.set.name}|${S.set.navBadges}|${S.set.sound}|${(S.set.hide||[]).join(",")}|${isDark()}|${!!S.shift}|${openCnt}|${S.orders.filter(o=>!o.voided&&!o.parked&&o.status!=="Served").length}|${S.inv.filter(r=>+r.v[1]<=+r.v[3]).length}|${hasUnappliedUpdate()}`;
   if(sig !== _navSig || !$(".top-bar")){
     _navSig = sig;
     const pageTitle = view==="POS"?"Billing (POS)":view==="Finance"?"Expenses":view;
@@ -3937,7 +3937,7 @@ function draw(){
             ${!can("POS")?"":S.shift
               ?`<button type="button" class="btn btn-sm btn-outline-danger hdr-cta" onclick="openDayEndModal()" title="End Day">${ico("Moon",15)} <span class="d-none d-md-inline">Day End</span></button>`
               :`<button type="button" class="btn btn-sm btn-success hdr-cta" onclick="openDayStartModal()" title="Start Day">${ico("Sun",15)} <span class="d-none d-md-inline">Day Start</span></button>`}
-            <button type="button" class="btn btn-sm btn-warning hdr-cta" onclick="openUpdatePanel()" title="View latest POS updates">↻ <span>Update</span></button>
+            ${hasUnappliedUpdate()?`<button type="button" id="pos-update-button" class="btn btn-sm btn-warning hdr-cta" onclick="openUpdatePanel()" title="Update available: v${REMOTE_RELEASE?.version || APP_VERSION}">↻ <span>Update</span></button>`:""}
             <button type="button" class="hdr-ico-btn" title="Toggle Light / Dark" onclick="theme()">${isDark()?ico("Sun",17):ico("Moon",17)}</button>
             ${can("POS")?`<button type="button" class="btn btn-primary hdr-cta" onclick="reset();nav('POS')">${ico("Plus",16)} <span class="d-none d-sm-inline">New Order</span></button>`:""}
             <button type="button" class="hdr-pill click" onclick="lockApp()" title="Lock / switch user">🔒 ${esc(me().v[0])}</button>
@@ -4229,6 +4229,16 @@ async function convertBackup(d){
 }
 
 draw();
+
+
+if(new URLSearchParams(location.search).has("_pos_update")){
+  const cleanUrl = new URL(location.href);
+  cleanUrl.searchParams.delete("_pos_update");
+  history.replaceState(null, "", cleanUrl.toString());
+}
+setTimeout(()=>checkForUpdates(), 700);
+setInterval(()=>checkForUpdates(), 60000);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) checkForUpdates(); });
 </script>
 </body>
 </html>
