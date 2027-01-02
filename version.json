@@ -1,11 +1,11 @@
 {
-  "version": "1.0.34",
-  "buildId": "5e988e4059a7e8a9f09a7313535f87cf2096a3dd",
+  "version": "1.0.35",
+  "buildId": "c4462f2248b776a40e77e484a46cdb4ae22e4699",
   "date": "2027-01-02",
-  "title": "fix: show persistent non-blocking update notice during POS use",
+  "title": "fix: preserve configured thermal receipt width when printing",
   "details": [
-    "Change summary: fix: show persistent non-blocking update notice during POS use",
-    "Source commit: 5e988e4.",
+    "Change summary: fix: preserve configured thermal receipt width when printing",
+    "Source commit: c4462f2.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
