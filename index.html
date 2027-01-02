@@ -697,7 +697,9 @@ body.density-spacious .card-box{padding:24px}
   #bill .slip{
     display:block!important;visibility:visible!important;opacity:1!important;
     position:static!important;overflow:visible!important;height:auto!important;max-height:none!important;
-    box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+    /* Preserve the configured 58/80 mm receipt width from the inline .slip style.
+       Forcing width:100% here stretches thermal receipts across an A4 page. */
+    box-sizing:border-box!important;max-width:none!important;
     box-shadow:none!important;margin:0!important;border-radius:0!important;
     break-inside:avoid!important;page-break-inside:avoid!important;
     break-after:auto!important;page-break-after:auto!important;
