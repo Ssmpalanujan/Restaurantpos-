@@ -1,10 +1,11 @@
 {
-  "version": "1.0.20",
-  "buildId": "day-history-full-page-layout-20270102",
+  "version": "1.0.21",
+  "buildId": "0ca197cc70a946aeb4aa37794ec413f29f37dd68",
   "date": "2027-01-02",
-  "title": "Full-width Day Closed History",
+  "title": "ui: expand Day Closed History to full-width page layout",
   "details": [
-    "Expanded Day Closed History from a narrow dialog to a wide page-like panel.",
-    "Improved table column spacing and horizontal scrolling for smaller screens."
+    "Change summary: ui: expand Day Closed History to full-width page layout",
+    "Source commit: 0ca197c.",
+    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
