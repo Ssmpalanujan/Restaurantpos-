@@ -546,7 +546,10 @@ body.density-spacious .card-box{padding:24px}
 .prog-track{height:9px;background:var(--bg-elev);border-radius:999px;overflow:hidden}
 .prog-track span{display:block;height:100%;border-radius:999px;background:#ef4444}
 .stack-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--bg-elev)}
-.food-group{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.food-groups-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px;width:100%;}
+.food-group-col{min-width:0;align-self:start;}
+.food-group{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;width:100%;}
+@media(max-width:767.98px){.food-groups-grid{grid-template-columns:minmax(0,1fr);}}
 .food-group summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg);font-weight:700}
 .food-group summary::-webkit-details-marker{display:none}
 .food-item-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:8px 14px;border-top:1px solid var(--line);font-size:13px}
@@ -1091,8 +1094,8 @@ main#app {
 const DEFAULT_MENU = [];
 // ===================== APP VERSION & RELEASE NOTES =====================
 // ===================== VERSION CHECK & UPDATE MANAGEMENT =====================
-const APP_VERSION = "1.0.24";
-const APP_BUILD_ID = "ed6ead338461323dc9fbaf07d1e93d9bd2a00de7";
+const APP_VERSION = "1.0.25";
+const APP_BUILD_ID = "food-sold-category-alignment-20270102";
 const RELEASE_NOTES = [
   {date:"2027-01-02", version:"1.0.22", title:"Updates page redesigned as a complete release table", details:[
     "Replaced separate update cards with one structured table showing version, release date, update title, and detailed changes.",
@@ -2201,7 +2204,7 @@ function dashView(){
         <h6 class="fw-bold mb-2">Food Sold by Category</h6>
         <div class="row g-2">${[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([c,items])=>{
           const qS=items.reduce((a,x)=>a+x.qty,0), rS=items.reduce((a,x)=>a+x.rev,0);
-          return `<div class="col-12 col-md-6"><details class="food-group" ${qS>0?"open":""}><summary><span>${esc(c)} <small class="mute fw-normal">(${qS})</small></span><span class="mono small">${rs(rS)}</span></summary>${items.map(it=>`<div class="food-item-row"><span>${esc(it.name)}</span><span class="mute">${it.qty}</span><b class="mono">${rs(it.rev)}</b></div>`).join("")}</details></div>`;
+          return `<div class="food-group-col"><details class="food-group" ${qS>0?"open":""}><summary><span>${esc(c)} <small class="mute fw-normal">(${qS})</small></span><span class="mono small">${rs(rS)}</span></summary>${items.map(it=>`<div class="food-item-row"><span>${esc(it.name)}</span><span class="mute">${it.qty}</span><b class="mono">${rs(it.rev)}</b></div>`).join("")}</details></div>`;
         }).join("")}</div>
       </div></div>
       <div class="col-12 col-lg-5"><div class="card-box">
@@ -3753,7 +3756,7 @@ function reportsView(){
         <div><h6 class="fw-bold mb-0">Food sold</h6><div class="small mute">${esc(dateTitle)}</div></div>
         <span class="small mute">${paid.reduce((a,o)=>a+(o.lines||[]).reduce((x,l)=>x+l.qty,0),0)} total items</span>
       </div>
-      <div class="row g-2">${[...foodGroups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([c,items])=>{
+      <div class="food-groups-grid">${[...foodGroups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([c,items])=>{
         items.sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name));
         const qS=items.reduce((a,x)=>a+x.qty,0), rS=items.reduce((a,x)=>a+x.rev,0);
         return `<div class="col-12 col-md-6"><details class="food-group" ${qS>0?"open":""}><summary><span>${esc(c)} <small class="mute fw-normal">(${qS} ${qS===1?"item":"items"} sold)</small></span><span class="mono small">${rs(rS)}</span></summary>${items.map(it=>`<div class="food-item-row"><span>${esc(it.name)}</span><span class="${it.qty?"fw-bold":"mute"}">${it.qty}</span><b class="mono ${it.rev?"":"mute fw-normal"}">${rs(it.rev)}</b></div>`).join("")}</details></div>`;
