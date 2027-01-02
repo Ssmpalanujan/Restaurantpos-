@@ -546,13 +546,16 @@ body.density-spacious .card-box{padding:24px}
 .prog-track{height:9px;background:var(--bg-elev);border-radius:999px;overflow:hidden}
 .prog-track span{display:block;height:100%;border-radius:999px;background:#ef4444}
 .stack-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--bg-elev)}
-.food-groups-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px;width:100%;}
-.food-group-col{min-width:0;align-self:start;}
-.food-group{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;width:100%;}
-@media(max-width:767.98px){.food-groups-grid{grid-template-columns:minmax(0,1fr);}}
-.food-group summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg);font-weight:700}
-.food-group summary::-webkit-details-marker{display:none}
-.food-item-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:8px 14px;border-top:1px solid var(--line);font-size:13px}
+/* Food sold: masonry-style columns prevent tall categories leaving blank row gaps. */
+.food-groups-grid{columns:2;column-gap:12px;width:100%;}
+.food-group{display:block;break-inside:avoid;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;width:100%;}
+.food-group-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--bg);font-weight:700;min-width:0;}
+.food-group-head>span:first-child{min-width:0;overflow-wrap:anywhere}
+.food-group-head .mono{white-space:nowrap;flex:none}
+.food-item-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:8px 14px;border-top:1px solid var(--line);font-size:13px;align-items:center}
+.food-item-row>span:first-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:767.98px){.food-groups-grid{columns:1;}}
+@media(max-width:420px){.food-item-row{gap:7px;padding:8px 10px;font-size:12px}.food-group-head{padding:10px}}
 .empty-state{text-align:center;padding:24px 14px;color:var(--mute);background:var(--bg);border-radius:12px}
 
 /* Dashboard layout: even cards, contained charts, and no flex/grid overflow. */
@@ -1094,9 +1097,14 @@ main#app {
 const DEFAULT_MENU = [];
 // ===================== APP VERSION & RELEASE NOTES =====================
 // ===================== VERSION CHECK & UPDATE MANAGEMENT =====================
-const APP_VERSION = "1.0.30";
-const APP_BUILD_ID = "0e72886182c972c15e2fc7d23ac4533f7bf8f3c1";
+const APP_VERSION = "1.0.31";
+const APP_BUILD_ID = "food-sold-masonry-always-expanded-20270102-1031";
 const RELEASE_NOTES = [
+  {date:"2027-01-02", version:"1.0.31", title:"Food sold report alignment and always-visible items", details:[
+    "Changed Food sold categories to compact masonry-style columns so tall categories do not create large blank gaps.",
+    "All categories and their item rows are visible automatically; no category click is needed.",
+    "Improved item-name wrapping, amount alignment, and single-column layout on mobile screens."
+  ]},
   {date:"2027-01-02", version:"1.0.28", title:"Fix update button detection and release version ordering", details:[
     "Fixed update version comparison so new releases are detected by version and build ID.",
     "Kept the header Update button synchronized when the header is rebuilt or the app regains focus.",
@@ -3769,10 +3777,10 @@ function reportsView(){
         <div><h6 class="fw-bold mb-0">Food sold</h6><div class="small mute">${esc(dateTitle)}</div></div>
         <span class="small mute">${paid.reduce((a,o)=>a+(o.lines||[]).reduce((x,l)=>x+l.qty,0),0)} total items</span>
       </div>
-      <div class="food-groups-grid">${[...foodGroups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([c,items])=>{
+      <div class="food-groups-grid">\${[...foodGroups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([c,items])=>{
         items.sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name));
         const qS=items.reduce((a,x)=>a+x.qty,0), rS=items.reduce((a,x)=>a+x.rev,0);
-        return `<div class="col-12 col-md-6"><details class="food-group" ${qS>0?"open":""}><summary><span>${esc(c)} <small class="mute fw-normal">(${qS} ${qS===1?"item":"items"} sold)</small></span><span class="mono small">${rs(rS)}</span></summary>${items.map(it=>`<div class="food-item-row"><span>${esc(it.name)}</span><span class="${it.qty?"fw-bold":"mute"}">${it.qty}</span><b class="mono ${it.rev?"":"mute fw-normal"}">${rs(it.rev)}</b></div>`).join("")}</details></div>`;
+        return \`<section class="food-group"><div class="food-group-head"><span>\${esc(c)} <small class="mute fw-normal">(\${qS} \${qS===1?"item":"items"} sold)</small></span><span class="mono small">\${rs(rS)}</span></div>\${items.map(it=>\`<div class="food-item-row"><span>\${esc(it.name)}</span><span class="\${it.qty?"fw-bold":"mute"}">\${it.qty}</span><b class="mono \${it.rev?"":"mute fw-normal"}">\${rs(it.rev)}</b></div>\`).join("")}</section>\`;
       }).join("")}</div>
     </div>
 
