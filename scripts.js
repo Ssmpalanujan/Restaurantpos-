@@ -741,8 +741,12 @@ function printPreviewAndArchive(orderId, kind){
       load();
       const order = S.orders.find(x=>x.id==orderId);
       if(order && order.type === "Dine in" && !order.paid && !order.voided){
-        // Printing a dine-in bill must not close or hide the live order.
+        // Printing a dine-in bill must never archive or hide the unpaid order.
+        // Clear archive flags left behind by older versions of the POS.
         order.billDraft = false;
+        delete order.kdsArchivedAt;
+        delete order.kdsArchiveReason;
+        delete order.dayClosedAt;
         order.status = order.status || "Pending Payment";
         save(false);
         if(view === "POS" || view === "KOT" || view === "BOT" || view === "Tables") draw();
