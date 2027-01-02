@@ -3782,10 +3782,10 @@ function reportsView(){
         <div><h6 class="fw-bold mb-0">Food sold</h6><div class="small mute">${esc(dateTitle)}</div></div>
         <span class="small mute">${paid.reduce((a,o)=>a+(o.lines||[]).reduce((x,l)=>x+l.qty,0),0)} total items</span>
       </div>
-      <div class="food-groups-grid">\${[...foodGroups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([c,items])=>{
+      <div class="food-groups-grid">${[...foodGroups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([c,items])=>{
         items.sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name));
         const qS=items.reduce((a,x)=>a+x.qty,0), rS=items.reduce((a,x)=>a+x.rev,0);
-        return \`<section class="food-group"><div class="food-group-head"><span>\${esc(c)} <small class="mute fw-normal">(\${qS} \${qS===1?"item":"items"} sold)</small></span><span class="mono small">\${rs(rS)}</span></div>\${items.map(it=>\`<div class="food-item-row"><span>\${esc(it.name)}</span><span class="\${it.qty?"fw-bold":"mute"}">\${it.qty}</span><b class="mono \${it.rev?"":"mute fw-normal"}">\${rs(it.rev)}</b></div>\`).join("")}</section>\`;
+        return \`<section class="food-group"><div class="food-group-head"><span>${esc(c)} <small class="mute fw-normal">(${qS} ${qS===1?"item":"items"} sold)</small></span><span class="mono small">${rs(rS)}</span></div>${items.map(it=>\`<div class="food-item-row"><span>${esc(it.name)}</span><span class="${it.qty?"fw-bold":"mute"}">${it.qty}</span><b class="mono ${it.rev?"":"mute fw-normal"}">${rs(it.rev)}</b></div>\`).join("")}</section>\`;
       }).join("")}</div>
     </div>
 
