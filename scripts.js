@@ -2,55 +2,117 @@
 // ===================== STATE & SEED =====================
 const DEFAULT_MENU = [];
 // ===================== APP VERSION & RELEASE NOTES =====================
+// ===================== VERSION CHECK & UPDATE MANAGEMENT =====================
 const APP_VERSION = "1.0.3";
+const APP_BUILD_ID = "initial-1.0.3";
 const RELEASE_NOTES = [
-  {date:"2027-01-02", version:"1.0.3", title:"Dine-in unpaid checks remain active when starting another order", details:[
-    "Header New Order now resets only the order-entry panel and does not reload or modify saved orders.",
-    "Printing KOT/BOT tickets or a customer bill does not mark a dine-in order as paid or remove its Billing card.",
-    "An unpaid dine-in order remains selectable until Pay succeeds or Day End closes it."
+  {date:"2027-01-02", version:"1.0.3", title:"Reliable update detection and unpaid order safety", details:[
+    "Added version checking against the deployed version manifest.",
+    "The header Update button appears only when a newer build is available.",
+    "After Update Now loads the new build, the button hides automatically; later pushes trigger it again.",
+    "Header New Order clears only the entry panel and leaves unpaid dine-in orders saved and visible."
   ]},
-  {date:"2027-01-02", version:"1.0.2", title:"Unpaid orders stay active; update indicator", details:[
-    "Fixed unpaid dine-in checks disappearing after printing a customer bill and starting a new order.",
-    "An unpaid dine-in order remains in Billing until payment succeeds or Day End closes it.",
-    "The header Update button is shown only while this version has not been applied; it hides after Update Now."
+  {date:"2027-01-02", version:"1.0.2", title:"Unpaid dine-in order persistence", details:[
+    "Fixed unpaid dine-in checks disappearing after printing a customer bill and clicking New Order.",
+    "Unpaid orders remain in Billing until payment succeeds or Day End closes them.",
+    "Paid orders continue to move to History; day-closed orders leave the active list."
   ]},
   {date:"2027-01-02", version:"1.0.1", title:"Update centre added", details:[
-    "Added an Update button in the top header.",
     "Added Settings → Updates with dated release notes and short change details.",
-    "Added Update Now to check for the latest deployed version and refresh the POS."
+    "Added Update Now to reload the POS without intentionally clearing saved data."
   ]}
 ];
-function hasUnappliedUpdate(){
-  try { return (localStorage.getItem("tom_pos_applied_version") || "1.0.1") !== APP_VERSION; }
-  catch(e) { return true; }
-}
+let REMOTE_RELEASE = null;
+let UPDATE_AVAILABLE = false;
+let _updateCheckRunning = false;
+function hasUnappliedUpdate(){ return UPDATE_AVAILABLE; }
 function openUpdatePanel(){
-  const latest = RELEASE_NOTES[0];
-  openModal(`
-    <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
-      <div><h5 class="fw-bold mb-1">POS Update</h5><div class="small mute">Current version v${APP_VERSION}</div></div>
-      <button class="btn btn-sm btn-outline-secondary" onclick="closeModal()">✕</button>
-    </div>
-    <div class="card-box mb-3">
-      <div class="d-flex justify-content-between gap-2"><b>v${latest.version} · ${esc(latest.title)}</b><span class="small mute">${esc(latest.date)}</span></div>
-      <ul class="small mt-2 mb-0">${latest.details.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>
-    </div>
-    <div class="small mute mb-3">Your existing POS data is kept in the browser/Supabase as configured. Updating reloads the app; it does not clear your data.</div>
-    <div class="d-flex gap-2 justify-content-end"><button class="btn btn-outline-secondary" onclick="closeModal()">Later</button><button class="btn btn-primary" onclick="updateNow()">Update Now</button></div>
-  `);
+  const latest = REMOTE_RELEASE || RELEASE_NOTES[0];
+  const details = Array.isArray(latest.details) ? latest.details : [];
+  openModal(
+    "<div class=\"d-flex align-items-start justify-content-between gap-3 mb-3\">" +
+      "<div><h5 class=\"fw-bold mb-1\">POS Update</h5><div class=\"small mute\">Installed version v" + esc(APP_VERSION) + "</div></div>" +
+      "<button class=\"btn btn-sm btn-outline-secondary\" onclick=\"closeModal()\">✕</button>" +
+    "</div>" +
+    "<div class=\"card-box mb-3\">" +
+      "<div class=\"d-flex justify-content-between gap-2\"><b>v" + esc(latest.version || APP_VERSION) + " · " + esc(latest.title || "POS update") + "</b><span class=\"small mute\">" + esc(latest.date || "") + "</span></div>" +
+      "<ul class=\"small mt-2 mb-0\">" + details.map(d => "<li>" + esc(d) + "</li>").join("") + "</ul>" +
+    "</div>" +
+    "<div class=\"small mute mb-3\">Update reloads the POS code. Saved POS data is not intentionally cleared.</div>" +
+    "<div class=\"d-flex gap-2 justify-content-end\"><button class=\"btn btn-outline-secondary\" onclick=\"closeModal()\">Later</button><button class=\"btn btn-primary\" onclick=\"updateNow()\">Update Now</button></div>"
+  );
+}
+function syncUpdateButton(){
+  const actions = document.querySelector(".hdr-actions");
+  if(!actions) return;
+  let button = actions.querySelector("#pos-update-button");
+  if(UPDATE_AVAILABLE){
+    if(!button){
+      button = document.createElement("button");
+      button.type = "button";
+      button.id = "pos-update-button";
+      button.className = "btn btn-sm btn-warning hdr-cta";
+      button.innerHTML = "↻ <span>Update</span>";
+      button.addEventListener("click", openUpdatePanel);
+      const anchor = actions.querySelector(".hdr-ico-btn");
+      actions.insertBefore(button, anchor || null);
+    }
+    button.title = "Update available: v" + String(REMOTE_RELEASE?.version || "new");
+  } else if(button){ button.remove(); }
+}
+async function checkForUpdates(){
+  if(location.protocol === "file:" || _updateCheckRunning) return;
+  _updateCheckRunning = true;
+  const previousBuild = REMOTE_RELEASE?.buildId || "";
+  const previousAvailable = UPDATE_AVAILABLE;
+  try{
+    const response = await fetch("./version.json?check=" + Date.now(), {cache:"no-store"});
+    if(!response.ok) throw new Error("Version manifest unavailable");
+    const release = await response.json();
+    if(release && release.version && release.buildId){
+      REMOTE_RELEASE = release;
+      UPDATE_AVAILABLE = String(release.version) !== String(APP_VERSION) || String(release.buildId) !== String(APP_BUILD_ID);
+    }
+  }catch(e){
+    // Keep the last known update state during temporary network errors.
+  }finally{
+    _updateCheckRunning = false;
+  }
+  syncUpdateButton();
+  if(view === "Settings" && setTab === "updates" && (previousAvailable !== UPDATE_AVAILABLE || previousBuild !== (REMOTE_RELEASE?.buildId || ""))){
+    _navSig = "";
+    draw();
+  }
 }
 async function updateNow(){
-  const btn = document.querySelector("#modal .btn-primary");
-  if(btn){btn.disabled=true;btn.textContent="Updating…";}
+  const button = document.querySelector("#modal .btn-primary");
+  if(button){ button.disabled = true; button.textContent = "Checking latest build…"; }
+  let release;
+  try{
+    const response = await fetch("./version.json?check=" + Date.now(), {cache:"no-store"});
+    if(!response.ok) throw new Error("Unable to reach the update manifest");
+    release = await response.json();
+    if(String(release.buildId) === String(APP_BUILD_ID) && String(release.version) === String(APP_VERSION)){
+      REMOTE_RELEASE = release;
+      UPDATE_AVAILABLE = false;
+      syncUpdateButton();
+      closeModal();
+      toast("This POS is already up to date.", "ok");
+      return;
+    }
+  }catch(e){
+    if(button){ button.disabled = false; button.textContent = "Update Now"; }
+    toast("Could not check for updates. Check the internet connection and try again.", "bad");
+    return;
+  }
   try{
     const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
     if(reg) await reg.update();
   }catch(e){}
-  try { localStorage.setItem("tom_pos_applied_version", APP_VERSION); } catch(e){}
-  toast("POS updated to v"+APP_VERSION,"ok");
-  setTimeout(()=>location.reload(),500);
+  const updateUrl = new URL(location.href);
+  updateUrl.searchParams.set("_pos_update", String(Date.now()));
+  location.replace(updateUrl.toString());
 }
-
 
 const DEFAULT_SET = {
   // Restaurant & branding
