@@ -1,11 +1,11 @@
 {
-  "version": "1.0.15",
-  "buildId": "3881f8c52b8384233d797b51d7e531113f9c3e60",
+  "version": "1.0.16",
+  "buildId": "0f1e86b3a47f92a8fd50667d42863520b4b7d186",
   "date": "2027-01-02",
-  "title": "chore: publish blank screen fix 1.0.14",
+  "title": "fix: correct Day Closed History JavaScript syntax",
   "details": [
-    "Change summary: chore: publish blank screen fix 1.0.14",
-    "Source commit: 3881f8c.",
+    "Change summary: fix: correct Day Closed History JavaScript syntax",
+    "Source commit: 0f1e86b.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
