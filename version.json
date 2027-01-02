@@ -1,11 +1,11 @@
 {
-  "version": "1.0.8",
-  "buildId": "1a1b053e3f2fee9274ef6295225d7ce6a0ebcf04",
+  "version": "1.0.9",
+  "buildId": "699c313701b33e9b895131a1fc4c76bf391a02f5",
   "date": "2027-01-02",
-  "title": "Use centered delete confirmation modal and align menu card actions",
+  "title": "Align menu card actions with centered delete modal",
   "details": [
-    "Change summary: Use centered delete confirmation modal and align menu card actions",
-    "Source commit: 1a1b053.",
+    "Change summary: Align menu card actions with centered delete modal",
+    "Source commit: 699c313.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
