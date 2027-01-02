@@ -1,11 +1,11 @@
 {
-  "version": "1.0.37",
-  "buildId": "271090ec9a1008d54d9ef8a0cc423004c2688cfb",
+  "version": "1.0.38",
+  "buildId": "76416b3e1c7cda61db29f31fbb4ecaad17233281",
   "date": "2027-01-02",
-  "title": "style: remove green accent line from update notice",
+  "title": "feat: show order type and number on receipts",
   "details": [
-    "Change summary: style: remove green accent line from update notice",
-    "Source commit: 271090e.",
+    "Change summary: feat: show order type and number on receipts",
+    "Source commit: 76416b3.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
