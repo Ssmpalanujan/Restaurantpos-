@@ -1188,7 +1188,7 @@ function openUpdatePanel(){
 }
 function syncUpdateButton(){
   // Always target the live global header, not a stale element from a previous render.
-  const actions = document.querySelector("#nav .top-bar .hdr-actions");
+  const actions = document.querySelector("#nav .top-bar .hdr-actions") || document.querySelector("#nav .hdr-actions") || document.querySelector(".top-bar .hdr-actions") || document.querySelector(".hdr-actions");
   if(!actions) return;
   let button = actions.querySelector("#pos-update-button");
   if(UPDATE_AVAILABLE){
@@ -3785,7 +3785,8 @@ function reportsView(){
       <div class="food-groups-grid">${[...foodGroups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([c,items])=>{
         items.sort((a,b)=>b.qty-a.qty||a.name.localeCompare(b.name));
         const qS=items.reduce((a,x)=>a+x.qty,0), rS=items.reduce((a,x)=>a+x.rev,0);
-        return `<section class="food-group"><div class="food-group-head"><span>${esc(c)} <small class="mute fw-normal">(${qS} ${qS===1?"item":"items"} sold)</small></span><span class="mono small">${rs(rS)}</span></div>${items.map(it=>`<div class="food-item-row"><span>${esc(it.name)}</span><span class="${it.qty?"fw-bold":"mute"}">${it.qty}</span><b class="mono ${it.rev?"":"mute fw-normal"}">${rs(it.rev)}</b></div>`).join("")}</section>`;
+        const rows=items.map(it => '<div class="food-item-row"><span>'+esc(it.name)+'</span><span class="'+(it.qty?'fw-bold':'mute')+'">'+it.qty+'</span><b class="mono '+(it.rev?'':'mute fw-normal')+'">'+rs(it.rev)+'</b></div>').join("");
+        return '<section class="food-group"><div class="food-group-head"><span>'+esc(c)+' <small class="mute fw-normal">('+qS+' '+(qS===1?'item':'items')+' sold)</small></span><span class="mono small">'+rs(rS)+'</span></div>'+rows+'</section>';
       }).join("")}</div>
     </div>
 
