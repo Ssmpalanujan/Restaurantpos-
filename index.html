@@ -1063,6 +1063,41 @@ main#app {
 <script>
 // ===================== STATE & SEED =====================
 const DEFAULT_MENU = [];
+// ===================== APP VERSION & RELEASE NOTES =====================
+const APP_VERSION = "1.0.1";
+const RELEASE_NOTES = [
+  {date:"2027-01-02", version:"1.0.1", title:"Update centre added", details:[
+    "Added an Update button in the top header.",
+    "Added Settings → Updates with dated release notes and short change details.",
+    "Added Update Now to check for the latest deployed version and refresh the POS."
+  ]}
+];
+function openUpdatePanel(){
+  const latest = RELEASE_NOTES[0];
+  openModal(`
+    <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+      <div><h5 class="fw-bold mb-1">POS Update</h5><div class="small mute">Current version v${APP_VERSION}</div></div>
+      <button class="btn btn-sm btn-outline-secondary" onclick="closeModal()">✕</button>
+    </div>
+    <div class="card-box mb-3">
+      <div class="d-flex justify-content-between gap-2"><b>v${latest.version} · ${esc(latest.title)}</b><span class="small mute">${esc(latest.date)}</span></div>
+      <ul class="small mt-2 mb-0">${latest.details.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>
+    </div>
+    <div class="small mute mb-3">Your existing POS data is kept in the browser/Supabase as configured. Updating reloads the app; it does not clear your data.</div>
+    <div class="d-flex gap-2 justify-content-end"><button class="btn btn-outline-secondary" onclick="closeModal()">Later</button><button class="btn btn-primary" onclick="updateNow()">Update Now</button></div>
+  `);
+}
+async function updateNow(){
+  const btn = document.querySelector("#modal .btn-primary");
+  if(btn){btn.disabled=true;btn.textContent="Checking…";}
+  try{
+    const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
+    if(reg) await reg.update();
+  }catch(e){}
+  toast("Checking for the latest POS version…","ok");
+  setTimeout(()=>location.reload(),500);
+}
+
 
 const DEFAULT_SET = {
   // Restaurant & branding
@@ -3738,6 +3773,18 @@ function settingsView(){
         </div>
       </div></div>
     </div>`;
+  } else if(setTab==="updates") {
+    body = `<div class="card-box" style="max-width:800px">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div><h5 class="fw-bold mb-1">POS Updates</h5><div class="small mute">Current version v${APP_VERSION}. Check what changed and when.</div></div>
+        <button class="btn btn-primary btn-sm" onclick="updateNow()">↻ Update Now</button>
+      </div>
+      ${RELEASE_NOTES.map(r=>`<div class="border rounded-3 p-3 mb-2">
+        <div class="d-flex flex-wrap justify-content-between gap-2"><b>v${esc(r.version)} — ${esc(r.title)}</b><span class="small mute">${esc(r.date)}</span></div>
+        <ul class="small mt-2 mb-0">${r.details.map(d=>`<li>${esc(d)}</li>`).join("")}</ul>
+      </div>`).join("")}
+      <div class="small mute mt-3">Updates appear here when a new release and its notes are added to the POS code.</div>
+    </div>`;
   } else {
     body = `<div class="card-box" style="max-width:700px">
       <h5 class="fw-bold mb-2">Backup, Restore & Maintenance</h5>
@@ -3764,6 +3811,7 @@ function settingsView(){
       ${tabBtn("receipt",`${ico("Print",15)} Receipt & Kitchen`)}
       ${tabBtn("appearance",`${ico("Sun",15)} Appearance & Nav`)}
       ${tabBtn("data",`${ico("Download",15)} Data & Backup`)}
+      ${tabBtn("updates",`↻ Updates`)}
     </div>
     ${body}
   `;
@@ -3812,6 +3860,7 @@ function draw(){
             ${!can("POS")?"":S.shift
               ?`<button type="button" class="btn btn-sm btn-outline-danger hdr-cta" onclick="openDayEndModal()" title="End Day">${ico("Moon",15)} <span class="d-none d-md-inline">Day End</span></button>`
               :`<button type="button" class="btn btn-sm btn-success hdr-cta" onclick="openDayStartModal()" title="Start Day">${ico("Sun",15)} <span class="d-none d-md-inline">Day Start</span></button>`}
+            <button type="button" class="btn btn-sm btn-warning hdr-cta" onclick="openUpdatePanel()" title="View latest POS updates">↻ <span>Update</span></button>
             <button type="button" class="hdr-ico-btn" title="Toggle Light / Dark" onclick="theme()">${isDark()?ico("Sun",17):ico("Moon",17)}</button>
             ${can("POS")?`<button type="button" class="btn btn-primary hdr-cta" onclick="reset();nav('POS')">${ico("Plus",16)} <span class="d-none d-sm-inline">New Order</span></button>`:""}
             <button type="button" class="hdr-pill click" onclick="lockApp()" title="Lock / switch user">🔒 ${esc(me().v[0])}</button>
