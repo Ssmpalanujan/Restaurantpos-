@@ -1,11 +1,11 @@
 {
-  "version": "1.0.25",
-  "buildId": "food-sold-category-alignment-20270102",
+  "version": "1.0.26",
+  "buildId": "d232cb4a2c0fca3a8465cd1685599c619fde16fe",
   "date": "2027-01-02",
-  "title": "Food sold section alignment",
+  "title": "ui: align Food sold categories without uneven grid gaps",
   "details": [
-    "Replaced the stretched Bootstrap row with an aligned two-column grid.",
-    "Each category panel now keeps its natural height, removing large blank spaces beside long categories.",
-    "On narrow screens, category panels stack into one column."
+    "Change summary: ui: align Food sold categories without uneven grid gaps",
+    "Source commit: d232cb4.",
+    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
