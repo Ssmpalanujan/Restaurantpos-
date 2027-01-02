@@ -1,11 +1,11 @@
 {
-  "version": "1.0.10",
-  "buildId": "33d5d02f92da3e7f8049a554ff74bfa3c9f8e3d0",
+  "version": "1.0.11",
+  "buildId": "a347bcb74f43917b8e1d8baa8ade62dcef5587fc",
   "date": "2027-01-02",
-  "title": "chore: bump POS release for tax removal and day close history",
+  "title": "feat: remove tax and add day closed history",
   "details": [
-    "Change summary: chore: bump POS release for tax removal and day close history",
-    "Source commit: 33d5d02.",
+    "Change summary: feat: remove tax and add day closed history",
+    "Source commit: a347bcb.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
