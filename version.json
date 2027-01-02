@@ -1,11 +1,11 @@
 {
-  "version": "1.0.38",
-  "buildId": "76416b3e1c7cda61db29f31fbb4ecaad17233281",
+  "version": "1.0.39",
+  "buildId": "1f6bfa2f58df62c6e1b822868408278c60bec13a",
   "date": "2027-01-02",
-  "title": "feat: show order type and number on receipts",
+  "title": "fix: improve thermal receipt font weight and logo clarity",
   "details": [
-    "Change summary: feat: show order type and number on receipts",
-    "Source commit: 76416b3.",
+    "Change summary: fix: improve thermal receipt font weight and logo clarity",
+    "Source commit: 1f6bfa2.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
