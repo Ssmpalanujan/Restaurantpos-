@@ -740,7 +740,14 @@ function printPreviewAndArchive(orderId, kind){
     if(kind === "BILL"){
       load();
       const order = S.orders.find(x=>x.id==orderId);
-      if(order && order.type !== "Dine in" && !order.kdsArchivedAt){
+      if(order && order.type === "Dine in" && !order.paid && !order.voided){
+        // Printing a dine-in bill must not close or hide the live order.
+        order.billDraft = false;
+        order.status = order.status || "Pending Payment";
+        save(false);
+        if(view === "POS" || view === "KOT" || view === "BOT" || view === "Tables") draw();
+      } else if(order && !order.kdsArchivedAt){
+        // Preserve the existing takeaway/delivery bill-print workflow.
         order.kdsArchivedAt = Date.now();
         order.kdsArchiveReason = "bill_printed";
         save(false);
