@@ -1,11 +1,11 @@
 {
-  "version": "1.0.4",
-  "buildId": "39c2592404a1c468e36ad380aae6fe2705e19053",
+  "version": "1.0.5",
+  "buildId": "546c609f2ace3c4f5209e53771963b5c324a0afb",
   "date": "2027-01-02",
-  "title": "Automate POS version increments and update availability",
+  "title": "Fix dine-in bill persistence and add quick settle payment",
   "details": [
-    "Change summary: Automate POS version increments and update availability",
-    "Source commit: 39c2592.",
+    "Change summary: Fix dine-in bill persistence and add quick settle payment",
+    "Source commit: 546c609.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
