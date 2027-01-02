@@ -1,11 +1,11 @@
 {
-  "version": "1.0.34",
-  "buildId": "f4c778049cbbdcb4f6fa332449aa2babac11c7aa",
+  "version": "1.0.35",
+  "buildId": "25178f15c8242535f6010a0b1518de2f059553a9",
   "date": "2027-01-02",
-  "title": "fix: reliably show POS update button in header",
+  "title": "fix: restore Food sold report template rendering",
   "details": [
-    "Change summary: fix: reliably show POS update button in header",
-    "Source commit: f4c7780.",
+    "Change summary: fix: restore Food sold report template rendering",
+    "Source commit: 25178f1.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
