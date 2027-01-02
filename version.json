@@ -1,11 +1,11 @@
 {
-  "version": "1.0.36",
-  "buildId": "0ed4b71dfccc973ed64230aab7144f5359916673",
+  "version": "1.0.37",
+  "buildId": "47dc256756afd7bb84a1355d47bba185e420d180",
   "date": "2027-01-02",
-  "title": "fix: correct nested Food sold report template",
+  "title": "fix: render Food sold report and detect header update action",
   "details": [
-    "Change summary: fix: correct nested Food sold report template",
-    "Source commit: 0ed4b71.",
+    "Change summary: fix: render Food sold report and detect header update action",
+    "Source commit: 47dc256.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
