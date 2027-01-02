@@ -1,11 +1,11 @@
 {
-  "version": "1.0.30",
-  "buildId": "0e72886182c972c15e2fc7d23ac4533f7bf8f3c1",
+  "version": "1.0.31",
+  "buildId": "food-sold-masonry-always-expanded-20270102-1031",
   "date": "2027-01-02",
-  "title": "chore: publish POS update detection fix v1.0.28",
+  "title": "Food sold report alignment and always-visible items",
   "details": [
-    "Change summary: chore: publish POS update detection fix v1.0.28",
-    "Source commit: 0e72886.",
-    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
+    "Changed Food sold categories to compact masonry-style columns so tall categories do not create large blank gaps.",
+    "All categories and item rows are visible automatically; no category click is needed.",
+    "Improved item-name wrapping, amount alignment, and mobile layout."
   ]
 }
