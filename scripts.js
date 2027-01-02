@@ -1042,8 +1042,9 @@ function dashView(){
 
 // ===================== POS (BILLING) =====================
 function posView(){
-  const todayRange = getRange("today");
-  const live = S.orders.filter(o=>!o.voided && !o.paid && !o.dayClosedAt && inRange(o.at,todayRange))
+  // Keep every unpaid, non-voided order active until payment or Day End.
+  // Printing the customer bill and starting another order must never remove this check.
+  const live = S.orders.filter(o=>!o.voided && !o.paid && !o.dayClosedAt)
     .filter(o=>filt==="All"||(filt==="Held"?o.parked:(o.type===filt||o.status===filt)));
   const items = S.menu.filter(m=>(cat==="All"||m.c===cat));
   const t = totals();
