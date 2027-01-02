@@ -485,6 +485,13 @@ async function printCurrentBill(){
     status:o.parked || !o.status || o.status==="Parked" ? "Pending Payment" : o.status,
     parked:false,billDraft:true,fresh:[]
   });
+  // A printed dine-in bill is only a preview; it must not archive the live unpaid check.
+  if(type==="Dine in" && !o.paid && !o.voided){
+    delete o.kdsArchivedAt;
+    delete o.kdsArchiveReason;
+    delete o.dayClosedAt;
+    o.billDraft=false;
+  }
   save(false);
 
   showBill(o.id,"BILL",false,preview);
@@ -997,7 +1004,7 @@ function dashView(){
 // ===================== POS (BILLING) =====================
 function posView(){
   const todayRange = getRange("today");
-  const live = S.orders.filter(o=>!o.voided && !o.paid && (!o.billDraft || o.type==="Dine in") && !o.kdsArchivedAt && inRange(o.at,todayRange))
+  const live = S.orders.filter(o=>!o.voided && !o.paid && (!o.billDraft || o.type==="Dine in") && (o.type==="Dine in" || !o.kdsArchivedAt) && inRange(o.at,todayRange))
     .filter(o=>filt==="All"||(filt==="Held"?o.parked:(o.type===filt||o.status===filt)));
   const items = S.menu.filter(m=>(cat==="All"||m.c===cat));
   const t = totals();
