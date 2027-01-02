@@ -2,14 +2,23 @@
 // ===================== STATE & SEED =====================
 const DEFAULT_MENU = [];
 // ===================== APP VERSION & RELEASE NOTES =====================
-const APP_VERSION = "1.0.1";
+const APP_VERSION = "1.0.2";
 const RELEASE_NOTES = [
+  {date:"2027-01-02", version:"1.0.2", title:"Unpaid orders stay active; update indicator", details:[
+    "Fixed unpaid dine-in checks disappearing after printing a customer bill and starting a new order.",
+    "An unpaid dine-in order remains in Billing until payment succeeds or Day End closes it.",
+    "The header Update button is shown only while this version has not been applied; it hides after Update Now."
+  ]},
   {date:"2027-01-02", version:"1.0.1", title:"Update centre added", details:[
     "Added an Update button in the top header.",
     "Added Settings → Updates with dated release notes and short change details.",
     "Added Update Now to check for the latest deployed version and refresh the POS."
   ]}
 ];
+function hasUnappliedUpdate(){
+  try { return (localStorage.getItem("tom_pos_applied_version") || "1.0.1") !== APP_VERSION; }
+  catch(e) { return true; }
+}
 function openUpdatePanel(){
   const latest = RELEASE_NOTES[0];
   openModal(`
@@ -27,12 +36,13 @@ function openUpdatePanel(){
 }
 async function updateNow(){
   const btn = document.querySelector("#modal .btn-primary");
-  if(btn){btn.disabled=true;btn.textContent="Checking…";}
+  if(btn){btn.disabled=true;btn.textContent="Updating…";}
   try{
     const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
     if(reg) await reg.update();
   }catch(e){}
-  toast("Checking for the latest POS version…","ok");
+  try { localStorage.setItem("tom_pos_applied_version", APP_VERSION); } catch(e){}
+  toast("POS updated to v"+APP_VERSION,"ok");
   setTimeout(()=>location.reload(),500);
 }
 
@@ -838,6 +848,20 @@ function printStationSeparately(orderId, kind){
   window.print();
 }
 function startNewOrderFromPaid(){ closeModal(); reset(); nav("POS"); }
+function startNewOrder(){
+  // Starting another order only clears the composer; it must never close the selected check.
+  load();
+  const current = S.orders.find(o=>o.id==editing);
+  if(current && !current.paid && !current.voided && !current.dayClosedAt && current.type==="Dine in"){
+    current.billDraft = false;
+    delete current.kdsArchivedAt;
+    delete current.kdsArchiveReason;
+    current.status = current.status || "Pending Payment";
+    save(false);
+  }
+  reset();
+  nav("POS");
+}
 function printOrderStations(orderId, linesOverride=null, freshOnly=false, onlyKind=null){
   const o=S.orders.find(x=>x.id==orderId);
   if(!o) return {ok:false,reason:"Order not found"};
@@ -948,7 +972,7 @@ function dashView(){
     ${pageHead(esc(title), "Overview of sales, expenses, payments & stock", "Dashboard", `
       ${S.shift?`<button type="button" class="btn btn-danger btn-sm" onclick="openDayEndModal()">${ico("Moon",15)} Day End</button>`:`<button type="button" class="btn btn-success btn-sm" onclick="openDayStartModal()">${ico("Sun",15)} Day Start</button>`}
       <button type="button" class="btn btn-outline-secondary btn-sm" onclick="nav('Reports')">${ico("Reports",15)} Reports</button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="reset();nav('POS')">${ico("Plus",15)} New Order</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="startNewOrder()">${ico("Plus",15)} New Order</button>
     `)}
 
     <div class="d-flex flex-wrap gap-2 mb-3">${pill("today","Today")}${pill("yesterday","Yesterday")}${pill("week","This Week")}${pill("month","This Month")}${pill("custom","Custom")}</div>
@@ -2836,7 +2860,7 @@ function draw(){
             ${!can("POS")?"":S.shift
               ?`<button type="button" class="btn btn-sm btn-outline-danger hdr-cta" onclick="openDayEndModal()" title="End Day">${ico("Moon",15)} <span class="d-none d-md-inline">Day End</span></button>`
               :`<button type="button" class="btn btn-sm btn-success hdr-cta" onclick="openDayStartModal()" title="Start Day">${ico("Sun",15)} <span class="d-none d-md-inline">Day Start</span></button>`}
-            <button type="button" class="btn btn-sm btn-warning hdr-cta" onclick="openUpdatePanel()" title="View latest POS updates">↻ <span>Update</span></button>
+            ${hasUnappliedUpdate()?`<button type="button" class="btn btn-sm btn-warning hdr-cta" onclick="openUpdatePanel()" title="Update available: v${APP_VERSION}">↻ <span>Update</span></button>`:""}
             <button type="button" class="hdr-ico-btn" title="Toggle Light / Dark" onclick="theme()">${isDark()?ico("Sun",17):ico("Moon",17)}</button>
             ${can("POS")?`<button type="button" class="btn btn-primary hdr-cta" onclick="reset();nav('POS')">${ico("Plus",16)} <span class="d-none d-sm-inline">New Order</span></button>`:""}
             <button type="button" class="hdr-pill click" onclick="lockApp()" title="Lock / switch user">🔒 ${esc(me().v[0])}</button>
