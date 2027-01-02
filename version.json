@@ -1,10 +1,11 @@
 {
-  "version": "1.0.17",
-  "buildId": "day-history-reports-page-20270102",
+  "version": "1.0.18",
+  "buildId": "bf5aeeb68e3f1e7d2ea8e3a93fa483eb4d61e4b9",
   "date": "2027-01-02",
-  "title": "Move Day Closed History to Reports",
+  "title": "ui: move Day Closed History to Reports actions",
   "details": [
-    "Removed Day Closed History from the global header.",
-    "Added Day Closed History beside the existing Reports page actions under the Reports heading."
+    "Change summary: ui: move Day Closed History to Reports actions",
+    "Source commit: bf5aeeb.",
+    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
