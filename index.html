@@ -1064,8 +1064,13 @@ main#app {
 // ===================== STATE & SEED =====================
 const DEFAULT_MENU = [];
 // ===================== APP VERSION & RELEASE NOTES =====================
-const APP_VERSION = "1.0.1";
+const APP_VERSION = "1.0.2";
 const RELEASE_NOTES = [
+  {date:"2027-01-02", version:"1.0.2", title:"Unpaid dine-in order persistence", details:[
+    "Fixed unpaid dine-in orders disappearing after printing the customer bill and clicking New Order.",
+    "Unpaid orders remain in Billing until payment succeeds or Day End closes them.",
+    "Paid orders continue to move to History; day-closed orders leave the active list."
+  ]},
   {date:"2027-01-02", version:"1.0.1", title:"Update centre added", details:[
     "Added an Update button in the top header.",
     "Added Settings → Updates with dated release notes and short change details.",
