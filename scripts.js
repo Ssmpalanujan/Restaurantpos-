@@ -747,9 +747,13 @@ function printPreviewAndArchive(orderId, kind){
     if(kind === "BILL"){
       load();
       const order = S.orders.find(x=>x.id==orderId);
-      if(order && order.type === "Dine in" && !order.paid && !order.voided){
-        // Printing a dine-in bill must never archive or hide the unpaid order.
-        // Clear archive flags left behind by older versions of the POS.
+      // Treat the bill as a preview for every unpaid dine-in check. Printing must
+      // never close, archive, or remove the check; only a successful Pay may do that.
+      // trim()/case normalization also protects orders created by older app versions.
+      const isUnpaidDineIn = order &&
+        String(order.type || "").trim().toLowerCase() === "dine in" &&
+        !order.paid && !order.voided;
+      if(isUnpaidDineIn){
         order.billDraft = false;
         delete order.kdsArchivedAt;
         delete order.kdsArchiveReason;
