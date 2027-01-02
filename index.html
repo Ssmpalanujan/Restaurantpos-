@@ -1201,7 +1201,9 @@ function openUpdatePanel(automatic=false){
 function dismissUpdatePrompt(){
   const releaseKey = String(REMOTE_RELEASE?.buildId || REMOTE_RELEASE?.version || "unknown");
   try{ sessionStorage.setItem("tom_pos_update_dismissed_build", releaseKey); }catch(e){}
-  closeModal();
+  document.querySelector("#pos-update-notice")?.remove();
+  const modal = document.querySelector("#modal");
+  if(modal?.querySelector(".modal-box") && modal.textContent.includes("New POS update available")) closeModal();
 }
 function showUpdatePromptIfNeeded(){
   if(!UPDATE_AVAILABLE || !REMOTE_RELEASE || typeof me !== "function" || !me()) return;
@@ -1209,9 +1211,25 @@ function showUpdatePromptIfNeeded(){
   let dismissed = "";
   try{ dismissed = sessionStorage.getItem("tom_pos_update_dismissed_build") || ""; }catch(e){}
   if(dismissed === releaseKey || _updatePromptedBuild === releaseKey) return;
-  const modal = document.querySelector("#modal");
-  if(modal && modal.querySelector(".modal-box")) return; // Wait until any real dialog closes; ignore empty overlay markup.
-  openUpdatePanel(true);
+  // Use a non-blocking notice instead of the shared modal: it remains visible while staff
+  // are taking orders and never replaces an order/payment/day-end dialog.
+  if(!document.getElementById("pos-update-notice-style")){
+    const style = document.createElement("style");
+    style.id = "pos-update-notice-style";
+    style.textContent = "#pos-update-notice{position:fixed;z-index:100000;top:78px;left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));background:#fff;color:#18221e;border:1px solid #b7d9cb;border-left:5px solid #12805c;border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.24);padding:16px 18px;font:inherit}#pos-update-notice .pos-update-notice-title{font-weight:800;font-size:16px;margin-bottom:5px}#pos-update-notice .pos-update-notice-copy{font-size:13px;color:#53615b;margin-bottom:12px}#pos-update-notice .pos-update-notice-actions{display:flex;justify-content:flex-end;gap:8px}#pos-update-notice button{border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;border:1px solid #cbd5d1;background:#fff;color:#18221e}#pos-update-notice .pos-update-refresh{background:#0b1712;color:#fff;border-color:#0b1712}@media(max-width:600px){#pos-update-notice{top:12px}}";
+    document.head.appendChild(style);
+  }
+  if(!document.getElementById("pos-update-notice")){
+    const notice = document.createElement("section");
+    notice.id = "pos-update-notice";
+    notice.setAttribute("role","status");
+    notice.setAttribute("aria-live","polite");
+    notice.innerHTML = "<div class='pos-update-notice-title'>New POS update available</div>" +
+      "<div class='pos-update-notice-copy'>Version v" + esc(REMOTE_RELEASE.version || "new") + " is ready. Please refresh/update the POS to load the latest changes. Your saved POS data will not be intentionally cleared.</div>" +
+      "<div class='pos-update-notice-actions'><button type='button' onclick='dismissUpdatePrompt()'>Later</button><button type='button' class='pos-update-refresh' onclick='updateNow()'>Refresh now</button></div>";
+    document.body.appendChild(notice);
+  }
+  _updatePromptedBuild = releaseKey;
 }
 function syncUpdateButton(){
   // Always target the live global header, not a stale element from a previous render.
