@@ -405,6 +405,7 @@ function openNewOrderCustomerModal(){
       <div><label class="form-label small mute mb-1">Customer name *</label><input id="newcust_name" class="form-control" placeholder="Enter customer name" autocomplete="name" required></div>
       <div><label class="form-label small mute mb-1">Phone number</label><input id="newcust_phone" class="form-control" placeholder="Enter phone number" inputmode="tel" autocomplete="tel"></div>
       <div><label class="form-label small mute mb-1">Address</label><textarea id="newcust_address" class="form-control" rows="2" placeholder="Enter address" autocomplete="street-address"></textarea></div>
+      <div><label class="form-label small mute mb-1">Birthday</label><input id="newcust_birthday" type="date" class="form-control"></div>
     </div>
     <div class="d-flex justify-content-end gap-2 mt-4">
       <button type="button" class="btn btn-outline-secondary" onclick="closeNewCustomerModal()">Cancel</button>
@@ -421,6 +422,7 @@ function saveNewOrderCustomer(){
   const name = ($("#newcust_name")?.value || "").trim();
   const phone = ($("#newcust_phone")?.value || "").trim();
   const address = ($("#newcust_address")?.value || "").trim();
+  const birthday = ($("#newcust_birthday")?.value || "").trim();
   if(!name){ toast("Enter the customer name.", "warn"); $("#newcust_name")?.focus(); return; }
   load();
   // Avoid creating a duplicate when the same phone number already exists.
@@ -430,7 +432,7 @@ function saveNewOrderCustomer(){
     toast("Customer already exists; linked to this order.", "ok");
   } else {
     const id = Math.max(Date.now(), ...S.cust.map(r => (+r.id||0)+1), 1);
-    const customer = {id, v:[name, phone, address], pts:0, spent:0, due:0};
+    const customer = {id, v:[name, phone, address, birthday], pts:0, spent:0, due:0};
     S.cust.push(customer);
     cust = String(id);
     toast("Customer saved and linked to this order.", "ok");
@@ -738,7 +740,7 @@ function printPreviewAndArchive(orderId, kind){
     if(kind === "BILL"){
       load();
       const order = S.orders.find(x=>x.id==orderId);
-      if(order && !order.kdsArchivedAt){
+      if(order && order.type !== "Dine in" && !order.kdsArchivedAt){
         order.kdsArchivedAt = Date.now();
         order.kdsArchiveReason = "bill_printed";
         save(false);
@@ -1646,7 +1648,13 @@ function dupItem(id){ load(); const m=S.menu.find(x=>x.id==id); if(m) S.menu.pus
 function soldOut(id){ load(); const m=S.menu.find(x=>x.id==id); if(m) m.out=!m.out; save(); }
 function delItem(id){
   if([...S.orders.filter(o=>!o.paid&&!o.voided).flatMap(o=>o.lines.map(l=>l.id)),...Object.keys(cart)].some(x=>x==id)) return toast("Item is in an open order.","bad");
-  if(sure("m"+id)){ S.menu=S.menu.filter(m=>m.id!==id); save(); }
+  const item=S.menu.find(m=>m.id==id);
+  openModal(`<div class="text-center py-2"><h5 class="fw-bold mb-2">Delete menu item?</h5><p class="mute mb-4">This will permanently delete <b>${esc(item?.n||"this item")}</b>. This action cannot be undone.</p><div class="d-flex gap-2"><button type="button" class="btn btn-outline-secondary flex-fill" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-danger flex-fill" onclick="confirmDeleteMenuItem(${id})">Delete Item</button></div></div>`);
+}
+function confirmDeleteMenuItem(id){
+  load();
+  if([...S.orders.filter(o=>!o.paid&&!o.voided).flatMap(o=>o.lines.map(l=>l.id)),...Object.keys(cart)].some(x=>x==id)) { closeModal(); return toast("Item is in an open order.","bad"); }
+  S.menu=S.menu.filter(m=>m.id!=id); closeModal(); save(); toast("Menu item deleted.","ok");
 }
 function menuView(){
   const catList = getMenuCats();
@@ -1689,7 +1697,7 @@ function menuView(){
 const F = {
   Inventory:["inv",["Item","Qty","Unit","Low at"]],
   Staff:["staff",["Name","Role","Phone"]],
-  Customers:["cust",["Name","Phone","Address"]],
+  Customers:["cust",["Name","Phone","Address","Birthday"]],
   Suppliers:["sup",["Name","Phone","Supplies"]],
   Expenses:["exp",["Description","Amount (cash)","Category"]],
   Promotions:["promo",["Promo Name","Discount %","Min Bill"]],
@@ -1783,7 +1791,7 @@ function listView(name){
     ${kpis}
     ${extra}
     <div class="card-box mb-3"><div class="row g-2 align-items-end">
-      ${h.map((x,i)=>`<div class="col-12 col-sm-6 col-md"><label class="form-label small mute mb-1">${x}</label><input id="f${i}" class="form-control" placeholder="${x}" ${k==="inv"&&i===3?`value="${S.set.lowDef||5}"`:""}></div>`).join("")}
+      ${h.map((x,i)=>`<div class="col-12 col-sm-6 col-md"><label class="form-label small mute mb-1">${x}</label><input id="f${i}" class="form-control" ${k==="cust"&&i===3?`type="date"`:`type="text"`} placeholder="${x}" ${k==="inv"&&i===3?`value="${S.set.lowDef||5}"`:""}></div>`).join("")}
       <div class="col-12 col-md-auto d-flex gap-2"><button class="btn btn-primary" onclick="addRec('${k}',${h.length})">${ed?.k===k?"Save":"Add"}</button>${ed?.k===k?`<button class="btn btn-outline-secondary" onclick="ed=null;draw()">Cancel</button>`:""}</div>
     </div></div>
     <div class="card-box p-0 overflow-hidden"><div class="table-responsive"><table class="table table-hover align-middle">
