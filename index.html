@@ -1102,6 +1102,11 @@ const DEFAULT_MENU = [];
 const APP_VERSION = "1.0.32";
 const APP_BUILD_ID = "ea07e104248604063c2cdb4ad03e950496e18145";
 const RELEASE_NOTES = [
+  {date:"2027-01-02", version:"1.0.33", title:"Reliable automatic update detection", details:[
+    "Regenerated release metadata so older open POS sessions can detect the latest deployment.",
+    "Show the update popup when a newer release is available and no other dialog is open.",
+    "Keep the header Update button synchronized with the remote version manifest."
+  ]},
   {date:"2027-01-02", version:"1.0.32", title:"Automatic update popup and sequential release version", details:[
     "Corrected the release sequence so the next release after v1.0.31 is v1.0.32.",
     "Automatically show a new-update popup when a newer release is detected, without requiring a browser refresh.",
@@ -1205,7 +1210,7 @@ function showUpdatePromptIfNeeded(){
   try{ dismissed = sessionStorage.getItem("tom_pos_update_dismissed_build") || ""; }catch(e){}
   if(dismissed === releaseKey || _updatePromptedBuild === releaseKey) return;
   const modal = document.querySelector("#modal");
-  if(modal && modal.innerHTML.trim()) return; // Never interrupt an unrelated dialog.
+  if(modal && modal.querySelector(".modal-box")) return; // Wait until any real dialog closes; ignore empty overlay markup.
   openUpdatePanel(true);
 }
 function syncUpdateButton(){
