@@ -1,11 +1,11 @@
 {
-  "version": "1.0.29",
-  "buildId": "aa58893b54602524ea84a61d92b0a2df018fb180",
+  "version": "1.0.30",
+  "buildId": "0e72886182c972c15e2fc7d23ac4533f7bf8f3c1",
   "date": "2027-01-02",
-  "title": "fix: detect POS updates and sort release history correctly",
+  "title": "chore: publish POS update detection fix v1.0.28",
   "details": [
-    "Change summary: fix: detect POS updates and sort release history correctly",
-    "Source commit: aa58893.",
+    "Change summary: chore: publish POS update detection fix v1.0.28",
+    "Source commit: 0e72886.",
     "Use Update Now to load this release. Saved POS data is not intentionally cleared."
   ]
 }
