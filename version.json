@@ -1,11 +1,11 @@
 {
-  "version": "1.0.27",
-  "buildId": "5a1b4ce47fdf80641c8c269a8be679afda624506",
+  "version": "1.0.28",
+  "buildId": "pos-update-detection-and-version-order-20270102-1028",
   "date": "2027-01-02",
-  "title": "chore: publish Food sold alignment update 1.0.25",
+  "title": "Fix update detection and version ordering",
   "details": [
-    "Change summary: chore: publish Food sold alignment update 1.0.25",
-    "Source commit: 5a1b4ce.",
-    "Use Update Now to load this release. Saved POS data is not intentionally cleared."
+    "Fixed version and build ID checks so older loaded clients detect newly deployed releases.",
+    "Improved header Update button synchronization when the app header is rebuilt or the browser tab regains focus.",
+    "Added the latest known release notes and sorted the Updates table by semantic version, newest first."
   ]
 }
