@@ -1076,6 +1076,7 @@ const DEFAULT_MENU = [];
 const APP_VERSION = "1.0.10";
 const APP_BUILD_ID = "33d5d02f92da3e7f8049a554ff74bfa3c9f8e3d0";
 const RELEASE_NOTES = [
+  {date:"2027-01-02", version:"1.0.11", title:"Remove tax and add Day Closed History", details:["Removed tax settings and tax calculation from POS totals.","Removed tax lines from receipts and reports.","Moved Day Start / Day End to the left and added Day Closed History."]},
   {date:"2027-01-02", version:"1.0.3", title:"Reliable update detection and unpaid order safety", details:[
     "Added version checking against the deployed version manifest.",
     "The header Update button appears only when a newer build is available.",
@@ -1191,7 +1192,6 @@ const DEFAULT_SET = {
   addr:"",
   phone:"",
   email:"",
-  taxNo:"",
   hours:"10:00 AM – 10:00 PM",
   // Currency & billing
   cur:"Rs",
@@ -1201,8 +1201,6 @@ const DEFAULT_SET = {
   defPay:"Cash",
   sc:10,
   scAll:false,
-  tax:0,
-  taxMode:"exclusive",
   loyRate:100,
   // Receipts & Kitchen
   foot:"Thank you, come again!",
@@ -1211,7 +1209,6 @@ const DEFAULT_SET = {
   showLogo:true,
   showAddr:true,
   showPhone:true,
-  showTaxNo:true,
   showCust:true,
   showServer:true,
   showItemNotes:true,
@@ -1536,11 +1533,9 @@ function totals(){
   const afterD = Math.max(0, sub - d);
   const applySC = S.set.scAll || type==="Dine in";
   const sc = applySC ? afterD * (+S.set.sc||0) / 100 : 0;
-  const taxRate = (+S.set.tax||0)/100;
-  const tax = S.set.taxMode==="inclusive" ? (afterD+sc) - (afterD+sc)/(1+taxRate) : (afterD+sc)*taxRate;
   const tip = tipCustom>0 ? +tipCustom : afterD*(+tipPct||0)/100;
-  const rawTotal = S.set.taxMode==="inclusive" ? (afterD + sc + tip) : (afterD + sc + tax + tip);
-  return {sub, d, prAmt:prRes.amt, prLabel:prRes.label, sc, tax, tip, total: roundVal(rawTotal)};
+  const rawTotal = afterD + sc + tip;
+  return {sub, d, prAmt:prRes.amt, prLabel:prRes.label, sc, tip, total: roundVal(rawTotal)};
 }
 function renderPOS(){
   const top = $(".cart-body")?.scrollTop || 0;
@@ -1890,7 +1885,6 @@ function showBill(id, kind, fresh, orderOverride=null){
   const bill = () => slip(
     (s.showLogo?`<center><img src="logo.webp" alt="Taste of Madurai" style="display:block;width:48px;height:48px;border-radius:50%;object-fit:cover;margin:0 auto 5px"></center>`:"")
     + `<h3>${esc(s.name)}</h3>`
-    + `<center>${s.tagline?esc(s.tagline)+"<br>":""}${s.showAddr&&s.addr?esc(s.addr)+"<br>":""}${s.showPhone&&s.phone?"Tel: "+esc(s.phone)+"<br>":""}${s.showTaxNo&&s.taxNo?"Tax ID: "+esc(s.taxNo)+"<br>":""}Order #${o.id} • ${where}<br>${new Date(o.paidAt||o.at).toLocaleString()}</center>`
     + (o.type==="Delivery"&&(o.delPhone||o.delAddr)?`<hr><div><b>Delivery:</b> ${esc(o.delPhone)} ${esc(o.delAddr)}</div>`:"")
     + (s.showCust&&o.cust?`<div><b>Customer:</b> ${who("cust",o.cust)}</div>`:"")
     + (s.showServer&&o.by?`<div><b>Served by:</b> ${who("staff",o.by)}</div>`:"")
@@ -1899,7 +1893,6 @@ function showBill(id, kind, fresh, orderOverride=null){
     + `<hr>` + row("Subtotal", rs(u.sub))
     + (u.d?row("Discount","-"+rs(u.d)):"")
     + (u.sc?row(`Service (${s.sc}%)`, rs(u.sc)):"")
-    + (u.tax?row(`Tax${s.taxMode==="inclusive"?" (incl.)":""} (${s.tax}%)`, rs(u.tax)):"")
     + (u.tip?row("Tip", rs(u.tip)):"")
     + `<hr>` + row("<b>TOTAL</b>", `<b>${rs(o.total)}</b>`)
     + (o.voided?`<hr><center><b>*** VOIDED ***</b><br>${esc(o.voidReason||"")}</center>`:
@@ -2298,7 +2291,7 @@ function posView(){
         </div>
 
         <div class="cart-foot">
-          ${t.d||t.sc||t.tax||t.tip?`<div class="sum-row flex-wrap gap-1">${[["Subtotal",t.sub],["Discount",-t.d],[`Service ${S.set.sc}%`,t.sc],["Tax",t.tax],["Tip",t.tip]].filter(x=>x[1]).map(([k,v])=>`<span>${k} <span class="mono">${rs(v)}</span></span>`).join("")}</div>`:""}
+          ${t.d||t.sc||t.tip?`<div class="sum-row flex-wrap gap-1">${[["Subtotal",t.sub],["Discount",-t.d],[`Service ${S.set.sc}%`,t.sc],["Tip",t.tip]].filter(x=>x[1]).map(([k,v])=>`<span>${k} <span class="mono">${rs(v)}</span></span>`).join("")}</div>`:""}
           <div class="sum-total"><span>Total</span><b class="mono">${rs(t.total)}</b></div>
           <div class="seg pay-seg">${["Cash","Card","Credit","Split"].map(x=>`<button type="button" class="${pay===x?"on":""}" onclick="pay='${x}';renderPOS()">${x}</button>`).join("")}</div>
           ${pay==="Cash"&&lines.length?`
@@ -2570,7 +2563,6 @@ function orderDetailModal(id){
       <div class="d-flex justify-content-between small"><span class="mute">Subtotal</span><span class="mono">${rs(u.sub)}</span></div>
       ${u.d?`<div class="d-flex justify-content-between small"><span class="mute">Discount${u.prLabel?` (${esc(u.prLabel)})`:""}</span><span class="mono text-success">-${rs(u.d)}</span></div>`:""}
       ${u.sc?`<div class="d-flex justify-content-between small"><span class="mute">Service Charge</span><span class="mono">${rs(u.sc)}</span></div>`:""}
-      ${u.tax?`<div class="d-flex justify-content-between small"><span class="mute">Tax</span><span class="mono">${rs(u.tax)}</span></div>`:""}
       ${u.tip?`<div class="d-flex justify-content-between small"><span class="mute">Tip</span><span class="mono">${rs(u.tip)}</span></div>`:""}
       <hr class="my-2">
       <div class="d-flex justify-content-between align-items-center"><b class="fs-6">Total</b><b class="fs-5 text-teal mono">${rs(o.total)}</b></div>
@@ -3306,6 +3298,25 @@ function promotionsView(){
   `;
 }
 
+function dayClosedHistoryModal(){
+  const closes = [...(S.closes||[])].sort((a,b)=>(+b.at||0)-(+a.at||0));
+  const rows = closes.slice(0,50).map(c=>`<tr>
+    <td><b>${new Date(c.at||c.id).toLocaleString()}</b>${c.note?`<div class="small mute">${esc(c.note)}</div>`:""}</td>
+    <td class="mono">${rs(c.openingCash||0)}</td>
+    <td class="mono">${rs(c.totalSales||0)}</td>
+    <td class="mono">${rs(c.exp||0)}</td>
+    <td class="mono fw-bold">${rs(c.cnt||0)}</td>
+    <td class="mono fw-bold" style="color:${((+c.cnt||0)-(+c.exp||0))<0?"var(--bad)":"var(--ok")}">${((+c.cnt||0)-(+c.exp||0))>=0?"+":""}${rs((+c.cnt||0)-(+c.exp||0))}</td>
+    <td><button type="button" class="btn btn-sm btn-outline-secondary" onclick="printZReport(S.closes.find(x=>x.id==${c.id||0}||x.at==${c.at||0}))">${ico("Print",14)} Z-Report</button></td>
+  </tr>`).join("");
+  openModal(`<div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+    <div><h5 class="fw-bold mb-1">Day Closed History</h5><div class="small mute">${closes.length} saved closing record${closes.length===1?"":"s"}</div></div>
+    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="closeModal()">✕</button>
+  </div>${closes.length?`<div class="table-responsive"><table class="table table-sm table-hover align-middle">
+    <thead><tr><th>Closed At</th><th>Opening</th><th>Sales</th><th>Expected</th><th>Counted</th><th>Difference</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`:`<div class="empty-state py-4">No day-close records yet.</div>`}`);
+}
+
 function dayStats(){
   const since = S.shift?.startAt || new Date().setHours(0,0,0,0);
   const openFloat = +(S.shift?.openingCash || 0);
@@ -3516,7 +3527,6 @@ function reportsView(){
   const netProfit=totalSales-totalExp;
   const prevNet=prevSales-prevExp;
 
-  const totalTax=paid.reduce((a,o)=>a+(o.sum?.tax||0),0);
   const totalSC=paid.reduce((a,o)=>a+(o.sum?.sc||0),0);
   const totalDisc=paid.reduce((a,o)=>a+(o.sum?.d||0),0);
   const voidVal=voidList.reduce((a,o)=>a+(+o.total||0),0);
@@ -3612,11 +3622,7 @@ function reportsView(){
         <div class="kpi-val mono">${rs(totalSC)}</div>
         <div class="small mute">Collected on orders</div>
       </div></div>
-      <div class="col-6 col-md-4 col-xl-3"><div class="kpi-card">
-        <span class="small mute">Tax collected</span>
-        <div class="kpi-val mono">${rs(totalTax)}</div>
-        <div class="small mute">Included / added tax</div>
-      </div></div>
+      
       <div class="col-6 col-md-4 col-xl-3"><div class="kpi-card">
         <span class="small mute">Discounts</span>
         <div class="kpi-val mono">${rs(totalDisc)}</div>
@@ -3814,10 +3820,9 @@ function settingsView(){
           <div class="col-12"><label class="form-label small mute mb-1">Address</label><input id="s_addr" class="form-control" value="${esc(s.addr)}"></div>
           <div class="col-6"><label class="form-label small mute mb-1">Phone</label><input id="s_phone" class="form-control" value="${esc(s.phone)}"></div>
           <div class="col-6"><label class="form-label small mute mb-1">Email</label><input id="s_email" class="form-control" value="${esc(s.email)}"></div>
-          <div class="col-6"><label class="form-label small mute mb-1">Tax / VAT ID</label><input id="s_taxNo" class="form-control" value="${esc(s.taxNo)}"></div>
           <div class="col-6"><label class="form-label small mute mb-1">Business Hours</label><input id="s_hours" class="form-control" value="${esc(s.hours)}"></div>
         </div>
-        <button class="btn btn-primary mt-3" onclick="saveSetFields(['name','tagline','addr','phone','email','taxNo','hours'])">Save Restaurant Info</button>
+        <button class="btn btn-primary mt-3" onclick="saveSetFields(['name','tagline','addr','phone','email','hours'])">Save Restaurant Info</button>
       </div></div>
       <div class="col-12 col-lg-5"><div class="card-box h-100">
         <h5 class="fw-bold mb-2">Install on this PC</h5>
@@ -3832,21 +3837,19 @@ function settingsView(){
     </div>`;
   } else if(setTab==="billing"){
     body = `<div class="card-box" style="max-width:780px">
-      <h5 class="fw-bold mb-3">Billing, Tax & Defaults</h5>
+      <h5 class="fw-bold mb-3">Billing & Defaults</h5>
       <div class="row g-3">
         <div class="col-6 col-md-4"><label class="form-label small mute mb-1">Currency Symbol</label><input id="s_cur" class="form-control" value="${esc(s.cur)}"></div>
         <div class="col-6 col-md-4"><label class="form-label small mute mb-1">Currency Position</label><select id="s_curPos" class="form-select"><option value="before" ${s.curPos==="before"?"selected":""}>Before (Rs 100)</option><option value="after" ${s.curPos==="after"?"selected":""}>After (100 Rs)</option></select></div>
         <div class="col-6 col-md-4"><label class="form-label small mute mb-1">Price Rounding</label><select id="s_rounding" class="form-select"><option value="whole" ${s.rounding==="whole"?"selected":""}>Nearest whole</option><option value="2dec" ${s.rounding==="2dec"?"selected":""}>2 decimals</option><option value="5" ${s.rounding==="5"?"selected":""}>Nearest 5</option><option value="10" ${s.rounding==="10"?"selected":""}>Nearest 10</option></select></div>
         <div class="col-6 col-md-4"><label class="form-label small mute mb-1">Service Charge %</label><input id="s_sc" type="number" step="0.5" class="form-control" value="${esc(s.sc)}"></div>
-        <div class="col-6 col-md-4"><label class="form-label small mute mb-1">Tax %</label><input id="s_tax" type="number" step="0.5" class="form-control" value="${esc(s.tax)}"></div>
-        <div class="col-6 col-md-4"><label class="form-label small mute mb-1">Tax Mode</label><select id="s_taxMode" class="form-select"><option value="exclusive" ${s.taxMode==="exclusive"?"selected":""}>Tax Exclusive</option><option value="inclusive" ${s.taxMode==="inclusive"?"selected":""}>Tax Inclusive</option></select></div>
         <div class="col-6 col-md-4"><label class="form-label small mute mb-1">Default Order Type</label><select id="s_defType" class="form-select">${["Dine in","Takeaway","Delivery"].map(x=>`<option ${s.defType===x?"selected":""}>${x}</option>`).join("")}</select></div>
         <div class="col-6 col-md-4"><label class="form-label small mute mb-1">Default Payment</label><select id="s_defPay" class="form-select">${["Cash","Card","Credit","Split"].map(x=>`<option ${s.defPay===x?"selected":""}>${x}</option>`).join("")}</select></div>
         <div class="col-6 col-md-4"><label class="form-label small mute mb-1">Loyalty Rate (spend per 1 pt)</label><input id="s_loyRate" type="number" min="1" class="form-control" value="${esc(s.loyRate)}"></div>
         <div class="col-6 col-md-4"><label class="form-label small mute mb-1">Default Low-Stock Alert</label><input id="s_lowDef" type="number" min="0" class="form-control" value="${esc(s.lowDef)}"></div>
       </div>
       <div class="mt-3">${swRow("scAll","Apply service charge to all order types","Include Takeaway & Delivery (default is Dine in only)",s.scAll)}</div>
-      <button class="btn btn-primary mt-3" onclick="saveSetFields(['cur','curPos','rounding','sc','tax','taxMode','defType','defPay','loyRate','lowDef','scAll'])">Save Billing Settings</button>
+      <button class="btn btn-primary mt-3" onclick="saveSetFields(['cur','curPos','rounding','sc','defType','defPay','loyRate','lowDef','scAll'])">Save Billing Settings</button>
     </div>`;
   } else if(setTab==="receipt"){
     body = `<div class="row g-3">
@@ -3860,12 +3863,10 @@ function settingsView(){
         ${swRow("showLogo","Show restaurant logo","Displays the Taste of Madurai logo at the top of the bill",s.showLogo)}
         ${swRow("showAddr","Show address","",s.showAddr)}
         ${swRow("showPhone","Show phone number","",s.showPhone)}
-        ${swRow("showTaxNo","Show tax / VAT ID","",s.showTaxNo)}
         ${swRow("showCust","Show customer name","",s.showCust)}
         ${swRow("showServer","Show served by staff","",s.showServer)}
         ${swRow("showItemNotes","Show item notes/modifiers","",s.showItemNotes)}
         <p class="small mute mt-2 mb-0">Use <b>Send Print</b> to open the browser print preview for KOT and/or BOT tickets. Choose the correct printer from the browser's Destination dropdown.</p>
-        <button class="btn btn-primary mt-3" onclick="saveSetFields(['w','rcptFs','foot','showLogo','showAddr','showPhone','showTaxNo','showCust','showServer','showItemNotes'])">Save Receipt Settings</button>
         <hr class="my-3">
         <h6 class="fw-bold mb-1">Printing</h6>
         <p class="small mute mb-0">Printing uses the normal browser print dialog. Click Print, then choose the Bill, KOT or BOT printer in the Destination dropdown. No Local Print Agent or API key is required.</p>
@@ -3950,7 +3951,7 @@ function settingsView(){
     ${pageHead("Settings", "Configure your restaurant, billing, receipts, bottom nav & data", "Settings")}
     <div class="d-flex flex-wrap gap-2 mb-3">
       ${tabBtn("general",`${ico("Dashboard",15)} Restaurant`)}
-      ${tabBtn("billing",`${ico("Wallet",15)} Billing & Tax`)}
+      ${tabBtn("billing",`${ico("Wallet",15)} Billing`)}
       ${tabBtn("receipt",`${ico("Print",15)} Receipt & Kitchen`)}
       ${tabBtn("appearance",`${ico("Sun",15)} Appearance & Nav`)}
       ${tabBtn("data",`${ico("Download",15)} Data & Backup`)}
@@ -3995,14 +3996,15 @@ function draw(){
           </div>
 
           <div class="hdr-actions">
+            <div class="d-flex align-items-center gap-2 me-auto">
+              ${!can("POS")?"":S.shift?`<button type="button" class="btn btn-sm btn-outline-danger hdr-cta" onclick="openDayEndModal()" title="End Day">${ico("Moon",15)} <span>Day End</span></button>`:`<button type="button" class="btn btn-sm btn-outline-success hdr-cta" onclick="openDayStartModal()" title="Start Day">${ico("Sun",15)} <span>Day Start</span></button>`}
+              ${can("POS")?`<button type="button" class="btn btn-sm btn-outline-secondary hdr-cta" onclick="dayClosedHistoryModal()" title="Review past day closings">Day Closed History</button>`:""}
+            </div>
             <span id="clk" class="hdr-pill d-none d-xl-inline-flex mono">${ico("Clock",14)} ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</span>
             <button type="button" class="hdr-pill click d-none d-lg-inline-flex" onclick="nav('POS')" title="View open orders">
               <i class="dot" style="color:${openCnt?"var(--teal)":"var(--mute)"}"></i>
               <span>${openCnt} open</span>
             </button>
-            ${!can("POS")?"":S.shift
-              ?`<button type="button" class="btn btn-sm btn-outline-danger hdr-cta" onclick="openDayEndModal()" title="End Day">${ico("Moon",15)} <span class="d-none d-md-inline">Day End</span></button>`
-              :`<button type="button" class="btn btn-sm btn-success hdr-cta" onclick="openDayStartModal()" title="Start Day">${ico("Sun",15)} <span class="d-none d-md-inline">Day Start</span></button>`}
             ${hasUnappliedUpdate()?`<button type="button" id="pos-update-button" class="btn btn-sm btn-warning hdr-cta" onclick="openUpdatePanel()" title="Update available: v${REMOTE_RELEASE?.version || APP_VERSION}">↻ <span>Update</span></button>`:""}
             <button type="button" class="hdr-ico-btn" title="Toggle Light / Dark" onclick="theme()">${isDark()?ico("Sun",17):ico("Moon",17)}</button>
             ${can("POS")?`<button type="button" class="btn btn-primary hdr-cta" onclick="reset();nav('POS')">${ico("Plus",16)} <span class="d-none d-sm-inline">New Order</span></button>`:""}
@@ -4265,7 +4267,7 @@ async function convertBackup(d){
       parked:held, paid, voided, voidReason:voided?(o.paymentStatus==="refunded"?"Refunded":"Cancelled"):"", voidAt:voided?ms(o.updatedAt):0,
       method, parts:paid?{[method]:total}:null, total, got:method==="Cash"?+(pay?.received||0):0, stocked:!!o.inventoryApplied,
       cust:cid, by:stf.get(o.serverId)||"", note:o.notes||"",
-      sum:{sub:+o.subtotal||0, d:+o.discountAmount||0, sc:+o.serviceChargeAmount||0, tax:+o.taxAmount||0, tip:0, prLabel:o.discountLabel||""},
+      sum:{sub:+o.subtotal||0, d:+o.discountAmount||0, sc:+o.serviceChargeAmount||0, tip:0, prLabel:o.discountLabel||""},
       lines:(o.items||[]).map(l=>({id:food.get(l.foodId)||0, n:l.name, p:+l.price||0, c:catName.get(l.categoryId)||"Other", st:st(l.station), qty:+l.quantity||0, note:l.instructions||""}))};
   }).reverse();
   const pageMap = {"/dashboard":"Dashboard","/pos":"POS","/orders":"History","/tables":"Tables","/kot":"KOT","/bot":"BOT","/menu":"Menu","/inventory":"Inventory","/customers":"Customers","/suppliers":"Suppliers","/expenses":"Finance","/promotions":"Promotions","/daily":"Reports","/payments":"Reports"};
